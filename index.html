@@ -3,109 +3,141 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
   <title>それゆけ！担ぐくん</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      background: #192c26;
+      color: #fff;
+      font-family: sans-serif;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 6px 0;
+      color: #ffe38b;
+      font-size: 24px;
+    }
+
+    #stageName {
+      margin: 5px 0;
+      color: #d9f6c8;
+      font-weight: bold;
+    }
+
+    .info {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      font-weight: bold;
+    }
+
+    #message {
+      min-height: 24px;
+      margin: 8px 0;
+      color: #fff1a5;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .game-frame {
+      width: 100%;
+      max-width: 368px;
+      margin: 0 auto 10px;
+      border: 4px solid #e9c66f;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #79b66b;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: none;
+      image-rendering: pixelated;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 20px;
+      background: #ffd85e;
+      color: #493000;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    #soundButton {
+      background: #d6eee0;
+      color: #234a38;
+    }
+
+    .help {
+      margin: 10px auto;
+      color: #e7f2e6;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+  </style>
 </head>
+
 <body>
-<style>
-  * {
-    box-sizing: border-box;
-  }
 
-  body {
-    margin: 0;
-    padding: 12px;
-    background: #24372c;
-    color: #fff;
-    font-family: sans-serif;
-    text-align: center;
-  }
+  <h1>それゆけ！担ぐくん</h1>
+  <p id="stageName"></p>
 
-  h1 {
-    margin: 6px 0;
-    font-size: 24px;
-  }
+  <div class="info">
+    <span>元気：<span id="health"></span></span>
+    <span>仲間：<span id="friends"></span></span>
+  </div>
 
-  #stageName {
-    margin: 4px 0 10px;
-    color: #d5f5c7;
-    font-weight: bold;
-  }
+  <p id="message">スタートを押してね！</p>
 
-  .info {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 8px 18px;
-    font-weight: bold;
-  }
+  <div class="game-frame">
+    <canvas id="game" width="360" height="480">
+      お使いのブラウザはゲーム画面に対応していません。
+    </canvas>
+  </div>
 
-  #message {
-    min-height: 24px;
-    margin: 8px 0;
-    color: #fff2a5;
-    font-weight: bold;
-  }
+  <div class="buttons">
+    <button id="actionButton" type="button">スタート</button>
+    <button id="soundButton" type="button" aria-pressed="false">
+      🔇 音をオン
+    </button>
+  </div>
 
-  canvas {
-    display: block;
-    width: 100%;
-    max-width: 360px;
-    height: auto;
-    margin: 0 auto 10px;
-    border: 4px solid #f5d67b;
-    border-radius: 8px;
-    background: #7ebf69;
-    touch-action: none;
-    image-rendering: pixelated;
-  }
-
-  button {
-    border: 0;
-    border-radius: 8px;
-    padding: 12px 28px;
-    background: #ffd85e;
-    color: #493000;
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
-  }
-
-  button:disabled {
-    opacity: 0.55;
-    cursor: default;
-  }
-
-  .help {
-    margin: 10px auto;
-    font-size: 14px;
-    line-height: 1.6;
-  }
-</style>
-
-<h1>それゆけ！担ぐくん</h1>
-
-<p id="stageName"></p>
-
-<div class="info">
-  <span>元気：<span id="health"></span></span>
-  <span>仲間：<span id="friends"></span></span>
-</div>
-
-<p id="message">スタートを押してね！</p>
-
-<canvas id="game" width="360" height="480">
-  お使いのブラウザはゲーム画面に対応していません。
-</canvas>
-
-<button id="actionButton">スタート</button>
-
-<p class="help">
-  スマホ：画面を指でなぞる<br>
-  PC：マウスでドラッグ、または左右キー
-</p>
+  <p class="help">
+    スマホ：画面を指でなぞる<br>
+    PC：マウスでドラッグ、または左右キー<br>
+    音楽と効果音は、音をオンにすると流れます
+  </p>
 
 <script>
 (() => {
+  "use strict";
+
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
 
@@ -114,12 +146,12 @@
   const friendsText = document.getElementById("friends");
   const message = document.getElementById("message");
   const actionButton = document.getElementById("actionButton");
+  const soundButton = document.getElementById("soundButton");
 
-  const WIDTH = canvas.width;
-  const HEIGHT = canvas.height;
+  const W = canvas.width;
+  const H = canvas.height;
   const MAX_HEALTH = 3;
 
-  // ステージ設定
   const stages = [
     {
       name: "ホンゴウダイ",
@@ -156,18 +188,23 @@
     }
   ];
 
-  // 仲間たち
   const friendTypes = [
-    { name: "こども", color: "#f4bb8b", kind: "human" },
-    { name: "おとな", color: "#d79b72", kind: "human" },
-    { name: "犬", color: "#bc8951", kind: "animal" },
-    { name: "猫", color: "#c9c9c9", kind: "animal" },
-    { name: "たぬき", color: "#9d7652", kind: "animal" },
-    { name: "イタチ", color: "#b87542", kind: "animal" },
-    { name: "鳥", color: "#f1d05a", kind: "bird" },
-    { name: "さる", color: "#a96d4c", kind: "animal" },
-    { name: "クマ", color: "#76503d", kind: "animal" }
+    { name: "こども", kind: "child", color: "#f2bd90" },
+    { name: "おとな", kind: "adult", color: "#dda77c" },
+    { name: "犬", kind: "dog", color: "#c78b53" },
+    { name: "猫", kind: "cat", color: "#d5d2cb" },
+    { name: "たぬき", kind: "tanuki", color: "#a77c58" },
+    { name: "イタチ", kind: "weasel", color: "#bd7848" },
+    { name: "鳥", kind: "bird", color: "#f2d262" },
+    { name: "さる", kind: "monkey", color: "#ae7654" },
+    { name: "クマ", kind: "bear", color: "#80573f" }
   ];
+
+  const playerType = {
+    name: "担ぐくん",
+    kind: "player",
+    color: "#f3bf93"
+  };
 
   const words = ["怖い", "重い", "つらい", "めんどくさい"];
 
@@ -186,6 +223,7 @@
   let obstacles = [];
   let items = [];
   let gate = null;
+  let particles = [];
 
   let elapsed = 0;
   let nextFriend = 0;
@@ -193,18 +231,258 @@
   let nextItem = 0;
   let invincible = 0;
   let roadScroll = 0;
+  let animationTime = 0;
   let lastTime = 0;
 
   let dragging = false;
   let leftPressed = false;
   let rightPressed = false;
 
+  // ----------------------------
+  // 音楽と効果音
+  // ----------------------------
+
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  let audio = null;
+  let master = null;
+  let soundEnabled = false;
+  let soundSession = 0;
+  let nextBeat = 0;
+  let beatIndex = 0;
+
+  // ラ・ド・レ・ミ・ソを中心にした旋律
+  // 0は休符
+  const melody = [
+    440.00, 523.25, 587.33, 659.25,
+    783.99, 659.25, 587.33, 523.25,
+    440.00, 523.25, 587.33, 0,
+    659.25, 587.33, 523.25, 440.00,
+    523.25, 587.33, 659.25, 783.99,
+    880.00, 783.99, 659.25, 587.33,
+    523.25, 587.33, 659.25, 0,
+    587.33, 523.25, 440.00, 0
+  ];
+
+  function updateSoundButton() {
+    soundButton.textContent = soundEnabled
+      ? "🔊 音をオフ"
+      : "🔇 音をオン";
+
+    soundButton.setAttribute(
+      "aria-pressed",
+      String(soundEnabled)
+    );
+  }
+
+  function createAudio() {
+    if (audio) return;
+
+    audio = new AudioContextClass();
+
+    master = audio.createGain();
+    master.gain.value = 0;
+    master.connect(audio.destination);
+  }
+
+  function tone(frequency, when, duration, volume, type) {
+    if (!audio || !master || !frequency) return;
+
+    const oscillator = audio.createOscillator();
+    const envelope = audio.createGain();
+
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, when);
+
+    envelope.gain.setValueAtTime(0.0001, when);
+    envelope.gain.exponentialRampToValueAtTime(
+      volume,
+      when + 0.025
+    );
+    envelope.gain.exponentialRampToValueAtTime(
+      0.0001,
+      when + duration
+    );
+
+    oscillator.connect(envelope);
+    envelope.connect(master);
+
+    oscillator.start(when);
+    oscillator.stop(when + duration + 0.02);
+  }
+
+  function drum(when, strong) {
+    if (!audio || !master) return;
+
+    const oscillator = audio.createOscillator();
+    const envelope = audio.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(
+      strong ? 125 : 160,
+      when
+    );
+    oscillator.frequency.exponentialRampToValueAtTime(
+      55,
+      when + 0.16
+    );
+
+    envelope.gain.setValueAtTime(
+      strong ? 0.55 : 0.28,
+      when
+    );
+    envelope.gain.exponentialRampToValueAtTime(
+      0.0001,
+      when + 0.2
+    );
+
+    oscillator.connect(envelope);
+    envelope.connect(master);
+
+    oscillator.start(when);
+    oscillator.stop(when + 0.22);
+  }
+
+  function updateMusic() {
+    if (
+      !soundEnabled ||
+      !audio ||
+      audio.state !== "running" ||
+      document.hidden
+    ) {
+      return;
+    }
+
+    const now = audio.currentTime;
+
+    // 別タブから戻ったときに、音をまとめて再生しない
+    if (nextBeat < now - 0.5) {
+      nextBeat = now + 0.05;
+    }
+
+    while (nextBeat < now + 0.1) {
+      const note = melody[beatIndex % melody.length];
+
+      // 笛をイメージしたメロディー
+      tone(note, nextBeat, 0.26, 0.38, "sine");
+
+      // 太鼓のリズム
+      if (beatIndex % 4 === 0) {
+        drum(nextBeat, true);
+      } else if (beatIndex % 4 === 2) {
+        drum(nextBeat, false);
+      }
+
+      beatIndex++;
+      nextBeat += 0.34;
+    }
+  }
+
+  function soundEffect(kind) {
+    if (
+      !soundEnabled ||
+      !audio ||
+      audio.state !== "running"
+    ) {
+      return;
+    }
+
+    const now = audio.currentTime + 0.01;
+
+    if (kind === "friend") {
+      tone(659.25, now, 0.12, 0.35, "triangle");
+      tone(880.00, now + 0.10, 0.18, 0.35, "triangle");
+    } else if (kind === "damage") {
+      tone(330, now, 0.15, 0.35, "triangle");
+      tone(220, now + 0.12, 0.22, 0.35, "triangle");
+    } else if (kind === "heal") {
+      tone(523.25, now, 0.12, 0.3, "sine");
+      tone(659.25, now + 0.10, 0.12, 0.3, "sine");
+      tone(783.99, now + 0.20, 0.2, 0.3, "sine");
+    } else if (kind === "gate") {
+      tone(587.33, now, 0.16, 0.35, "triangle");
+      tone(783.99, now + 0.14, 0.16, 0.35, "triangle");
+      tone(880.00, now + 0.28, 0.3, 0.35, "triangle");
+    } else if (kind === "clear") {
+      tone(523.25, now, 0.15, 0.4, "triangle");
+      tone(659.25, now + 0.14, 0.15, 0.4, "triangle");
+      tone(783.99, now + 0.28, 0.18, 0.4, "triangle");
+      tone(1046.5, now + 0.44, 0.38, 0.4, "triangle");
+    }
+  }
+
+  if (!AudioContextClass) {
+    soundButton.textContent = "音に非対応";
+    soundButton.disabled = true;
+  } else {
+    soundButton.addEventListener("click", async () => {
+      soundEnabled = !soundEnabled;
+      soundSession++;
+      const thisSession = soundSession;
+
+      updateSoundButton();
+
+      if (!soundEnabled) {
+        if (audio && master) {
+          master.gain.setTargetAtTime(
+            0,
+            audio.currentTime,
+            0.02
+          );
+        }
+        return;
+      }
+
+      try {
+        createAudio();
+        await audio.resume();
+
+        if (
+          thisSession !== soundSession ||
+          !soundEnabled
+        ) {
+          return;
+        }
+
+        master.gain.setTargetAtTime(
+          0.14,
+          audio.currentTime,
+          0.03
+        );
+
+        nextBeat = audio.currentTime + 0.05;
+        soundEffect("friend");
+      } catch (error) {
+        if (thisSession !== soundSession) return;
+
+        soundEnabled = false;
+        updateSoundButton();
+        alert("音を再生できませんでした。端末の音量設定も確認してね。");
+      }
+    });
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && soundEnabled && audio) {
+      nextBeat = audio.currentTime + 0.05;
+
+      if (audio.state !== "running") {
+        audio.resume().catch(() => {});
+      }
+    }
+  });
+
+  // ----------------------------
+  // ゲームの準備
+  // ----------------------------
+
   function currentStage() {
     return stages[stageIndex];
   }
 
   function randomX(width) {
-    return Math.random() * (WIDTH - width);
+    return Math.random() * (W - width);
   }
 
   function updateInfo() {
@@ -214,7 +492,8 @@
       stage.icon + " " + stage.name + "｜" + stage.level;
 
     healthText.textContent =
-      "❤️".repeat(health) + "♡".repeat(MAX_HEALTH - health);
+      "❤️".repeat(health) +
+      "♡".repeat(MAX_HEALTH - health);
 
     friendsText.textContent =
       collected.length + " / " + stage.target;
@@ -230,8 +509,9 @@
     obstacles = [];
     items = [];
     gate = null;
+    particles = [];
 
-    player.x = (WIDTH - player.w) / 2;
+    player.x = (W - player.w) / 2;
 
     elapsed = 0;
     nextFriend = stage.firstFriend;
@@ -259,6 +539,7 @@
 
   function clearStage() {
     actionButton.disabled = false;
+    soundEffect("clear");
 
     if (stageIndex === stages.length - 1) {
       state = "complete";
@@ -281,14 +562,11 @@
     obstacles = [];
     items = [];
     gate = null;
+    particles = [];
 
-    player.x = (WIDTH - player.w) / 2;
+    player.x = (W - player.w) / 2;
     invincible = 0;
     roadScroll = 0;
-
-    dragging = false;
-    leftPressed = false;
-    rightPressed = false;
 
     updateInfo();
     message.textContent = "スタートを押してね！";
@@ -321,16 +599,19 @@
     ];
 
     fallingFriends.push({
-      x: randomX(28),
-      y: -35,
-      w: 28,
-      h: 28,
+      x: randomX(32),
+      y: -40,
+      w: 32,
+      h: 32,
       type
     });
   }
 
   function spawnObstacle() {
-    const word = words[Math.floor(Math.random() * words.length)];
+    const word = words[
+      Math.floor(Math.random() * words.length)
+    ];
+
     const width = word === "めんどくさい" ? 120 : 78;
 
     obstacles.push({
@@ -344,28 +625,45 @@
 
   function spawnItem() {
     items.push({
-      x: randomX(30),
-      y: -35,
-      w: 30,
-      h: 30
+      x: randomX(32),
+      y: -40,
+      w: 32,
+      h: 32
     });
   }
+
+  function burst(x, y, colors) {
+    for (let i = 0; i < 9; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 25 + Math.random() * 55;
+
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 0.5 + Math.random() * 0.4,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+  }
+
+  // ----------------------------
+  // 操作
+  // ----------------------------
 
   function movePlayerTo(clientX) {
     if (state !== "playing") return;
 
     const rect = canvas.getBoundingClientRect();
-    const innerLeft = rect.left + canvas.clientLeft;
-    const innerWidth = canvas.clientWidth;
-    const x = (clientX - innerLeft) * WIDTH / innerWidth;
+    const x = (clientX - rect.left) * W / rect.width;
 
     player.x = Math.max(
       0,
-      Math.min(WIDTH - player.w, x - player.w / 2)
+      Math.min(W - player.w, x - player.w / 2)
     );
   }
 
-  // スマホ・マウス操作
   canvas.addEventListener("pointerdown", event => {
     if (state !== "playing") return;
 
@@ -390,7 +688,6 @@
     dragging = false;
   });
 
-  // PCの左右キー操作
   window.addEventListener("keydown", event => {
     if (state !== "playing") return;
 
@@ -416,7 +713,22 @@
     dragging = false;
   });
 
+  // ----------------------------
+  // ゲームの進行
+  // ----------------------------
+
   function update(dt) {
+    animationTime += dt;
+    updateMusic();
+
+    particles.forEach(particle => {
+      particle.x += particle.vx * dt;
+      particle.y += particle.vy * dt;
+      particle.life -= dt;
+    });
+
+    particles = particles.filter(particle => particle.life > 0);
+
     if (state !== "playing") return;
 
     const stage = currentStage();
@@ -430,10 +742,9 @@
 
     player.x = Math.max(
       0,
-      Math.min(WIDTH - player.w, player.x)
+      Math.min(W - player.w, player.x)
     );
 
-    // 仲間を取り逃しても、また現れる
     if (!gate && elapsed >= nextFriend) {
       spawnFriend();
       nextFriend += stage.friendInterval;
@@ -449,43 +760,45 @@
       nextItem += 22;
     }
 
-    // 仲間を集める
     for (const friend of fallingFriends) {
       friend.y += 75 * dt;
 
       if (overlaps(player, friend)) {
         friend.remove = true;
         collected.push(friend.type);
+
+        burst(
+          friend.x + friend.w / 2,
+          friend.y + friend.h / 2,
+          ["#fff1a0", "#ffffff", "#f69c91"]
+        );
+
+        soundEffect("friend");
         updateInfo();
 
         if (collected.length >= stage.target) {
-          gate = {
-            x: 30,
-            y: -75,
-            w: 300,
-            h: 70
-          };
+          gate = { x: 30, y: -75, w: 300, h: 70 };
 
           message.textContent =
             "仲間が集まった！祭り会場へ向かおう！";
 
+          soundEffect("gate");
           break;
-        } else {
-          message.textContent =
-            friend.type.name + "が仲間になった！";
         }
+
+        message.textContent =
+          friend.type.name + "が仲間になった！";
       }
     }
 
     fallingFriends = fallingFriends.filter(
-      friend => !friend.remove && friend.y < HEIGHT + 40
+      friend => !friend.remove && friend.y < H + 40
     );
 
     if (gate) {
       fallingFriends = [];
     }
 
-    // ネガティブな言葉
     for (const obstacle of obstacles) {
       obstacle.y += stage.obstacleSpeed * dt;
 
@@ -493,6 +806,14 @@
         obstacle.remove = true;
         health--;
         invincible = 1.5;
+
+        burst(
+          player.x + 16,
+          player.y + 16,
+          ["#b3a4c9", "#ffffff", "#7e729b"]
+        );
+
+        soundEffect("damage");
         updateInfo();
 
         if (health <= 0) {
@@ -506,15 +827,22 @@
     }
 
     obstacles = obstacles.filter(
-      obstacle => !obstacle.remove && obstacle.y < HEIGHT + 40
+      obstacle => !obstacle.remove && obstacle.y < H + 40
     );
 
-    // アシタスキで元気回復
     for (const item of items) {
       item.y += 75 * dt;
 
       if (overlaps(player, item)) {
         item.remove = true;
+
+        burst(
+          item.x + 16,
+          item.y + 16,
+          ["#ffdf74", "#ffffff", "#f06767"]
+        );
+
+        soundEffect("heal");
 
         if (health < MAX_HEALTH) {
           health++;
@@ -529,10 +857,9 @@
     }
 
     items = items.filter(
-      item => !item.remove && item.y < HEIGHT + 40
+      item => !item.remove && item.y < H + 40
     );
 
-    // 祭り会場の入り口
     if (gate) {
       gate.y += 75 * dt;
 
@@ -541,42 +868,207 @@
         return;
       }
 
-      // 入り口を通り過ぎたら、もう一度現れる
-      if (gate.y > HEIGHT) {
+      if (gate.y > H) {
         gate.y = -75;
         message.textContent = "祭り会場の入り口を目指そう！";
       }
     }
   }
 
+  // ----------------------------
+  // ドット絵：キャラクター
+  // ----------------------------
+
+  function drawCharacter(x, y, size, type, sad = false) {
+    const p = size / 16;
+
+    function block(color, bx, by, bw, bh) {
+      ctx.fillStyle = color;
+      ctx.fillRect(
+        Math.round(x + bx * p),
+        Math.round(y + by * p),
+        Math.ceil(bw * p),
+        Math.ceil(bh * p)
+      );
+    }
+
+    const kind = type.kind;
+    const isHuman =
+      kind === "player" ||
+      kind === "child" ||
+      kind === "adult";
+
+    if (isHuman) {
+      // 髪と顔
+      block("#302b36", 3, 1, 10, 4);
+      block("#302b36", 2, 3, 12, 4);
+      block(type.color, 3, 4, 10, 6);
+
+      // 白いはちまき
+      block("#fff8e8", 2, 3, 12, 2);
+      block("#e24e48", 7, 3, 2, 2);
+
+      if (kind === "player") {
+        block("#fff8e8", 13, 2, 2, 2);
+        block("#e24e48", 14, 2, 2, 1);
+      }
+
+      if (kind === "adult") {
+        block("#654238", 4, 1, 8, 1);
+      }
+
+      // 顔
+      block("#302b36", 5, 6, 1, 2);
+      block("#302b36", 10, 6, 1, 2);
+      block("#e9837c", 3, 8, 2, 1);
+      block("#e9837c", 11, 8, 2, 1);
+
+      if (sad) {
+        block("#8c4b47", 7, 9, 2, 1);
+        block("#8c4b47", 6, 10, 1, 1);
+        block("#8c4b47", 9, 10, 1, 1);
+      } else {
+        block("#9d4d48", 7, 9, 2, 1);
+      }
+    } else if (kind === "bird") {
+      // 鳥の頭とくちばし
+      block("#c69a35", 3, 2, 10, 8);
+      block(type.color, 3, 2, 10, 7);
+      block(type.color, 5, 1, 6, 1);
+      block("#f5a34e", 7, 7, 3, 2);
+      block("#302b36", 5, 5, 1, 1);
+      block("#302b36", 10, 5, 1, 1);
+      block("#fff8e8", 4, 2, 8, 1);
+      block("#e24e48", 7, 2, 2, 1);
+    } else {
+      // 動物の耳と顔
+      block("#5a4239", 2, 2, 4, 4);
+      block("#5a4239", 10, 2, 4, 4);
+      block(type.color, 3, 3, 3, 3);
+      block(type.color, 10, 3, 3, 3);
+
+      if (kind === "cat") {
+        block(type.color, 3, 0, 3, 4);
+        block(type.color, 10, 0, 3, 4);
+        block("#ef9f9d", 4, 2, 1, 2);
+        block("#ef9f9d", 11, 2, 1, 2);
+      }
+
+      if (kind === "dog") {
+        block("#805331", 2, 3, 2, 5);
+        block("#805331", 12, 3, 2, 5);
+      }
+
+      if (kind === "bear") {
+        block("#5c3b2d", 2, 1, 4, 4);
+        block("#5c3b2d", 10, 1, 4, 4);
+      }
+
+      if (kind === "weasel") {
+        block(type.color, 5, 1, 6, 3);
+      }
+
+      block("#5a4239", 2, 4, 12, 6);
+      block(type.color, 3, 4, 10, 6);
+
+      if (kind === "tanuki") {
+        block("#664a3d", 3, 5, 4, 3);
+        block("#664a3d", 9, 5, 4, 3);
+      }
+
+      if (kind === "monkey") {
+        block("#edbd96", 4, 5, 8, 4);
+      }
+
+      if (kind === "weasel") {
+        block("#f0d0a7", 5, 7, 6, 3);
+      } else {
+        block("#f0d7bb", 5, 8, 6, 2);
+      }
+
+      block("#302b36", 5, 6, 1, 1);
+      block("#302b36", 10, 6, 1, 1);
+      block("#694a40", 7, 8, 2, 1);
+    }
+
+    // おそろいのはっぴ
+    block("#183e72", 3, 10, 10, 5);
+    block("#356da5", 4, 10, 8, 4);
+    block("#f4f2e7", 7, 10, 2, 4);
+    block("#f4f2e7", 3, 13, 10, 1);
+
+    // 手と足
+    block(type.color, 1, 10, 2, 3);
+    block(type.color, 13, 10, 2, 3);
+    block("#eae9df", 4, 14, 3, 1);
+    block("#eae9df", 9, 14, 3, 1);
+    block("#30343b", 4, 15, 3, 1);
+    block("#30343b", 9, 15, 3, 1);
+  }
+
+  // ----------------------------
+  // ドット絵：風景
+  // ----------------------------
+
   function drawTree(x, y) {
-    ctx.fillStyle = "#805a35";
-    ctx.fillRect(x + 15, y + 32, 12, 25);
+    ctx.fillStyle = "#684b32";
+    ctx.fillRect(x + 14, y + 30, 12, 27);
+    ctx.fillStyle = "#805d38";
+    ctx.fillRect(x + 18, y + 32, 4, 23);
 
-    ctx.fillStyle = "#378c49";
-    ctx.fillRect(x + 5, y + 10, 32, 28);
-    ctx.fillRect(x + 11, y + 2, 20, 40);
+    ctx.fillStyle = "#327e46";
+    ctx.fillRect(x + 4, y + 10, 32, 29);
+    ctx.fillRect(x + 10, y + 2, 20, 40);
 
-    ctx.fillStyle = "#58aa59";
-    ctx.fillRect(x + 9, y + 10, 12, 10);
+    ctx.fillStyle = "#4eaa59";
+    ctx.fillRect(x + 7, y + 10, 12, 10);
+    ctx.fillRect(x + 20, y + 5, 10, 8);
+
+    ctx.fillStyle = "#81c76a";
+    ctx.fillRect(x + 9, y + 12, 5, 4);
   }
 
   function drawBuilding(x, y, color) {
+    ctx.fillStyle = "#4b5967";
+    ctx.fillRect(x + 3, y + 4, 54, 100);
+
     ctx.fillStyle = color;
     ctx.fillRect(x, y, 54, 100);
 
-    ctx.fillStyle = "#d4e5dd";
+    ctx.fillStyle = "#d9c7a0";
+    ctx.fillRect(x + 4, y + 3, 46, 4);
 
     for (let row = 0; row < 4; row++) {
       for (let col = 0; col < 2; col++) {
+        ctx.fillStyle = (row + col) % 2 === 0
+          ? "#f5dd91"
+          : "#b9dfe4";
+
         ctx.fillRect(
-          x + 9 + col * 22,
-          y + 10 + row * 21,
-          10,
+          x + 8 + col * 23,
+          y + 13 + row * 20,
+          11,
           11
         );
       }
     }
+  }
+
+  function drawLantern(x, y, scale = 1) {
+    ctx.fillStyle = "#49312d";
+    ctx.fillRect(x + 5 * scale, y, 8 * scale, 2 * scale);
+
+    ctx.fillStyle = "#a9302e";
+    ctx.fillRect(x + 2 * scale, y + 2 * scale, 14 * scale, 16 * scale);
+
+    ctx.fillStyle = "#ef7050";
+    ctx.fillRect(x + 4 * scale, y + 3 * scale, 10 * scale, 14 * scale);
+
+    ctx.fillStyle = "#ffe4a1";
+    ctx.fillRect(x + 8 * scale, y + 5 * scale, 2 * scale, 10 * scale);
+
+    ctx.fillStyle = "#49312d";
+    ctx.fillRect(x + 5 * scale, y + 18 * scale, 8 * scale, 2 * scale);
   }
 
   function drawBackground() {
@@ -584,137 +1076,81 @@
     const offset = roadScroll % 120;
 
     if (scenery === "forest") {
-      // 緑豊かなホンゴウダイ
-      ctx.fillStyle = "#78b95f";
-      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      ctx.fillStyle = "#77b865";
+      ctx.fillRect(0, 0, W, H);
 
-      ctx.fillStyle = "#d8c495";
-      ctx.fillRect(75, 0, 210, HEIGHT);
+      ctx.fillStyle = "#d9c89e";
+      ctx.fillRect(75, 0, 210, H);
 
-      ctx.fillStyle = "#b8a477";
-      ctx.fillRect(75, 0, 5, HEIGHT);
-      ctx.fillRect(280, 0, 5, HEIGHT);
+      ctx.fillStyle = "#b59f73";
+      ctx.fillRect(75, 0, 5, H);
+      ctx.fillRect(280, 0, 5, H);
 
-      for (let y = -120 + offset; y < HEIGHT + 80; y += 120) {
-        drawTree(25, y);
-        drawTree(306, y + 55);
+      for (let y = -120 + offset; y < H + 80; y += 120) {
+        drawTree(20, y);
+        drawTree(300, y + 55);
+
+        ctx.fillStyle = "#ffe2a0";
+        ctx.fillRect(55, y + 65, 4, 4);
+        ctx.fillRect(311, y + 15, 4, 4);
+
+        ctx.fillStyle = "#f6a9a8";
+        ctx.fillRect(48, y + 72, 4, 4);
+        ctx.fillRect(322, y + 23, 4, 4);
       }
-
     } else if (scenery === "sea") {
-      // 海の近くのオダワラ
-      ctx.fillStyle = "#e8d49c";
-      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      ctx.fillStyle = "#ead59f";
+      ctx.fillRect(0, 0, W, H);
 
-      ctx.fillStyle = "#5ebed3";
-      ctx.fillRect(285, 0, 75, HEIGHT);
+      ctx.fillStyle = "#55b8d0";
+      ctx.fillRect(285, 0, 75, H);
 
-      ctx.fillStyle = "#a9e4e7";
-      for (let y = -80 + (roadScroll % 80); y < HEIGHT; y += 80) {
-        ctx.fillRect(300, y + 15, 30, 4);
-        ctx.fillRect(325, y + 38, 25, 4);
+      ctx.fillStyle = "#a5e3e4";
+      for (let y = -80 + (roadScroll % 80); y < H; y += 80) {
+        ctx.fillRect(296, y + 15, 32, 4);
+        ctx.fillRect(321, y + 38, 28, 4);
+        ctx.fillRect(300, y + 62, 18, 3);
       }
 
-      ctx.fillStyle = "#c9b997";
-      ctx.fillRect(75, 0, 210, HEIGHT);
+      ctx.fillStyle = "#cbb997";
+      ctx.fillRect(75, 0, 210, H);
 
-      ctx.fillStyle = "#ab9d80";
-      ctx.fillRect(75, 0, 5, HEIGHT);
-      ctx.fillRect(280, 0, 5, HEIGHT);
+      ctx.fillStyle = "#ad9b7c";
+      ctx.fillRect(75, 0, 5, H);
+      ctx.fillRect(280, 0, 5, H);
 
-      ctx.fillStyle = "#d1b87d";
-      for (let y = -120 + offset; y < HEIGHT; y += 120) {
-        ctx.fillRect(20, y + 30, 12, 6);
-        ctx.fillRect(44, y + 70, 8, 5);
+      for (let y = -120 + offset; y < H + 80; y += 120) {
+        ctx.fillStyle = "#f7eee0";
+        ctx.fillRect(25, y + 32, 10, 6);
+        ctx.fillRect(29, y + 28, 5, 4);
+
+        ctx.fillStyle = "#d5b47f";
+        ctx.fillRect(48, y + 75, 9, 5);
       }
-
     } else {
-      // ビルが並ぶテンチョウセツ
-      ctx.fillStyle = "#a9b9bd";
-      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      ctx.fillStyle = "#a6b8bd";
+      ctx.fillRect(0, 0, W, H);
 
-      ctx.fillStyle = "#777e86";
-      ctx.fillRect(75, 0, 210, HEIGHT);
+      ctx.fillStyle = "#747c85";
+      ctx.fillRect(75, 0, 210, H);
 
       ctx.fillStyle = "#d7d8cb";
-      ctx.fillRect(75, 0, 5, HEIGHT);
-      ctx.fillRect(280, 0, 5, HEIGHT);
+      ctx.fillRect(75, 0, 5, H);
+      ctx.fillRect(280, 0, 5, H);
 
-      for (let y = -120 + offset; y < HEIGHT + 100; y += 120) {
-        drawBuilding(8, y, "#667d91");
-        drawBuilding(298, y + 55, "#826f80");
+      for (let y = -120 + offset; y < H + 100; y += 120) {
+        drawBuilding(8, y, "#657d91");
+        drawBuilding(298, y + 55, "#897384");
       }
     }
 
-    // 道の模様
+    // 道の小さな模様
     ctx.fillStyle = scenery === "city" ? "#cbd0c9" : "#c2ad7e";
 
-    for (let y = -80 + (roadScroll % 80); y < HEIGHT; y += 80) {
+    for (let y = -80 + (roadScroll % 80); y < H; y += 80) {
       ctx.fillRect(130, y, 12, 5);
       ctx.fillRect(220, y + 35, 10, 5);
     }
-  }
-
-  function drawPlayer(x, y, size, sad) {
-    const p = size / 8;
-
-    function block(color, bx, by, bw, bh) {
-      ctx.fillStyle = color;
-      ctx.fillRect(x + bx * p, y + by * p, bw * p, bh * p);
-    }
-
-    // 髪・はちまき・顔
-    block("#292536", 2, 0, 4, 1);
-    block("#ffffff", 1, 1, 6, 1);
-    block("#d84848", 3, 1, 2, 1);
-    block("#f2bd91", 1, 2, 6, 2);
-
-    // 表情
-    block("#25252a", 2, 2, 1, 1);
-    block("#25252a", 5, 2, 1, 1);
-    block("#aa4b42", 3, sad ? 3.4 : 3, 2, 0.5);
-
-    // はっぴと白い帯
-    block("#244c86", 1, 4, 6, 3);
-    block("#f2bd91", 0, 4, 1, 2);
-    block("#f2bd91", 7, 4, 1, 2);
-    block("#ffffff", 3, 4, 2, 3);
-    block("#ffffff", 1, 6, 6, 1);
-
-    // 足
-    block("#f5f5ec", 1, 7, 2, 1);
-    block("#f5f5ec", 5, 7, 2, 1);
-  }
-
-  function drawFriend(x, y, size, type) {
-    const p = size / 8;
-
-    function block(color, bx, by, bw, bh) {
-      ctx.fillStyle = color;
-      ctx.fillRect(x + bx * p, y + by * p, bw * p, bh * p);
-    }
-
-    if (type.kind === "human") {
-      block("#373037", 1, 0, 6, 2);
-      block(type.color, 1, 2, 6, 3);
-      block("#ffffff", 1, 1, 6, 1);
-    } else if (type.kind === "bird") {
-      block(type.color, 1, 1, 6, 4);
-      block("#e58435", 6, 3, 2, 1);
-      block("#ffffff", 2, 0, 4, 1);
-    } else {
-      block(type.color, 1, 1, 6, 4);
-      block(type.color, 1, 0, 2, 2);
-      block(type.color, 5, 0, 2, 2);
-    }
-
-    block("#29252a", 2, 2, 1, 1);
-    block("#29252a", 5, 2, 1, 1);
-
-    // おそろいのはっぴ
-    block("#356aa2", 1, 5, 6, 2);
-    block("#ffffff", 3, 5, 2, 2);
-    block("#54483f", 1, 7, 2, 1);
-    block("#54483f", 5, 7, 2, 1);
   }
 
   function drawGate() {
@@ -723,12 +1159,16 @@
     const x = gate.x;
     const y = gate.y;
 
-    ctx.fillStyle = "#9d4935";
-    ctx.fillRect(x + 8, y + 10, 10, 60);
-    ctx.fillRect(x + gate.w - 18, y + 10, 10, 60);
-    ctx.fillRect(x, y + 8, gate.w, 9);
+    ctx.fillStyle = "#66382f";
+    ctx.fillRect(x + 8, y + 10, 12, 60);
+    ctx.fillRect(x + gate.w - 20, y + 10, 12, 60);
 
-    ctx.fillStyle = "#552e27";
+    ctx.fillStyle = "#b44d38";
+    ctx.fillRect(x + 10, y + 12, 8, 58);
+    ctx.fillRect(x + gate.w - 18, y + 12, 8, 58);
+    ctx.fillRect(x, y + 8, gate.w, 10);
+
+    ctx.fillStyle = "#4f302a";
     ctx.fillRect(x + 90, y + 18, 120, 25);
 
     ctx.fillStyle = "#fff2ca";
@@ -736,24 +1176,22 @@
     ctx.textAlign = "center";
     ctx.fillText("祭り会場", x + gate.w / 2, y + 36);
 
-    // 提灯
-    const lanternPositions = [28, 58, 225, 255];
-
-    for (const position of lanternPositions) {
-      ctx.fillStyle = "#e95a46";
-      ctx.fillRect(x + position, y + 20, 17, 22);
-
-      ctx.fillStyle = "#ffe8a1";
-      ctx.fillRect(x + position + 6, y + 23, 5, 16);
-    }
+    [28, 58, 225, 255].forEach(position => {
+      drawLantern(x + position, y + 20);
+    });
   }
 
   function drawItem(item) {
-    ctx.fillStyle = "#fff4d8";
+    ctx.fillStyle = "#fff2c9";
     ctx.fillRect(item.x, item.y, item.w, item.h);
 
-    // 赤いタスキ
-    ctx.fillStyle = "#df3939";
+    ctx.fillStyle = "#f9d374";
+    ctx.fillRect(item.x + 2, item.y + 2, 28, 28);
+
+    ctx.fillStyle = "#fff6e2";
+    ctx.fillRect(item.x + 4, item.y + 4, 24, 24);
+
+    ctx.fillStyle = "#d53d3c";
     for (let i = 0; i < 5; i++) {
       ctx.fillRect(
         item.x + 4 + i * 4,
@@ -766,12 +1204,33 @@
     ctx.fillStyle = "#8b1f1f";
     ctx.font = "bold 10px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("アシタスキ", item.x + 15, item.y - 4);
+    ctx.fillText("アシタスキ", item.x + 16, item.y - 4);
   }
 
   function drawObstacle(obstacle) {
-    ctx.fillStyle = "#6c526d";
-    ctx.fillRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h);
+    ctx.fillStyle = "#44354f";
+    ctx.fillRect(
+      obstacle.x + 3,
+      obstacle.y + 3,
+      obstacle.w,
+      obstacle.h
+    );
+
+    ctx.fillStyle = "#705b79";
+    ctx.fillRect(
+      obstacle.x,
+      obstacle.y,
+      obstacle.w,
+      obstacle.h
+    );
+
+    ctx.fillStyle = "#9b89a1";
+    ctx.fillRect(
+      obstacle.x + 4,
+      obstacle.y + 3,
+      obstacle.w - 8,
+      3
+    );
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 15px sans-serif";
@@ -779,38 +1238,55 @@
     ctx.fillText(
       obstacle.word,
       obstacle.x + obstacle.w / 2,
-      obstacle.y + 20
+      obstacle.y + 21
     );
   }
 
   function drawFollowers() {
-    // 最大12人を3列に並べる
     collected.forEach((type, index) => {
       const column = index % 3;
       const row = Math.floor(index / 3);
 
       const x = Math.max(
         0,
-        Math.min(WIDTH - 18, player.x + 7 + (column - 1) * 23)
+        Math.min(W - 18, player.x + 7 + (column - 1) * 23)
       );
 
       const y = 399 + row * 20;
-
-      drawFriend(x, y, 18, type);
+      drawCharacter(x, y, 18, type);
     });
   }
 
+  function drawParticles() {
+    particles.forEach(particle => {
+      ctx.fillStyle = particle.color;
+      ctx.fillRect(
+        Math.round(particle.x),
+        Math.round(particle.y),
+        4,
+        4
+      );
+    });
+  }
+
+  // ----------------------------
+  // タイトル・クリア・エンディング
+  // ----------------------------
+
   function drawMikoshi(x, y) {
     // 担ぎ棒
-    ctx.fillStyle = "#704b2e";
+    ctx.fillStyle = "#6b452b";
     ctx.fillRect(x - 42, y + 86, 184, 10);
     ctx.fillRect(x - 28, y + 100, 156, 8);
 
+    ctx.fillStyle = "#bd8c4b";
+    ctx.fillRect(x - 38, y + 87, 176, 3);
+
     // 神輿の本体
-    ctx.fillStyle = "#442d2b";
+    ctx.fillStyle = "#432d2b";
     ctx.fillRect(x + 12, y + 38, 76, 48);
 
-    ctx.fillStyle = "#c94638";
+    ctx.fillStyle = "#c84438";
     ctx.fillRect(x + 20, y + 45, 60, 35);
 
     ctx.fillStyle = "#f5ce62";
@@ -827,64 +1303,97 @@
     ctx.fillStyle = "#f5ce62";
     ctx.fillRect(x + 44, y + 3, 12, 12);
     ctx.fillRect(x + 48, y - 5, 4, 10);
+
+    ctx.fillStyle = "#fff0aa";
+    ctx.fillRect(x + 47, y + 5, 4, 4);
   }
 
-  // タイトル画面
-  function drawTitle() {
-    drawBackground();
+  function drawFirework(x, y, color, phase) {
+    const radius = 8 + phase * 28;
 
-    ctx.save();
+    ctx.fillStyle = color;
 
-    ctx.fillStyle = "rgba(25, 48, 35, 0.88)";
+    for (let i = 0; i < 8; i++) {
+      const angle = i * Math.PI / 4;
+      const px = x + Math.cos(angle) * radius;
+      const py = y + Math.sin(angle) * radius;
+
+      ctx.fillRect(Math.round(px), Math.round(py), 4, 4);
+    }
+
+    ctx.fillStyle = "#fff5ce";
+    ctx.fillRect(x - 2, y - 2, 4, 4);
+  }
+
+  function drawPanel() {
+    ctx.fillStyle = "rgba(26, 38, 40, 0.91)";
     ctx.fillRect(15, 18, 330, 444);
 
     ctx.strokeStyle = "#f5d67b";
     ctx.lineWidth = 4;
     ctx.strokeRect(22, 25, 316, 430);
 
+    ctx.strokeStyle = "#a64a3b";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(28, 31, 304, 418);
+  }
+
+  function drawTitle() {
+    drawBackground();
+    drawPanel();
+
+    drawLantern(40, 38, 1.2);
+    drawLantern(298, 38, 1.2);
+
+    const phase = (animationTime % 2) / 2;
+    drawFirework(65, 270, "#ef8e80", phase);
+    drawFirework(295, 255, "#f5d67b", (phase + 0.5) % 1);
+
     ctx.textAlign = "center";
 
     ctx.fillStyle = "#ffe376";
     ctx.font = "bold 25px sans-serif";
-    ctx.fillText("それゆけ！担ぐくん", 180, 72);
+    ctx.fillText("それゆけ！担ぐくん", 180, 76);
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 15px sans-serif";
-    ctx.fillText("みんなでつなごう、お祭りの輪！", 180, 105);
+    ctx.fillText("みんなでつなごう、お祭りの輪！", 180, 108);
 
     ctx.font = "14px sans-serif";
     ctx.fillText("人手やお金が足りなくて、", 180, 145);
     ctx.fillText("なくなっていくお祭り。", 180, 168);
     ctx.fillText("仲間を集めて、祭りを成功させよう！", 180, 191);
 
-    drawMikoshi(130, 205);
-    drawPlayer(164, 333, 32, false);
-    drawFriend(76, 337, 28, friendTypes[2]);
-    drawFriend(116, 337, 28, friendTypes[3]);
-    drawFriend(216, 337, 28, friendTypes[4]);
-    drawFriend(256, 337, 28, friendTypes[7]);
+    drawMikoshi(130, 207);
+    drawCharacter(164, 333, 32, playerType);
+    drawCharacter(76, 337, 28, friendTypes[2]);
+    drawCharacter(116, 337, 28, friendTypes[3]);
+    drawCharacter(216, 337, 28, friendTypes[4]);
+    drawCharacter(256, 337, 28, friendTypes[7]);
 
     ctx.fillStyle = "#fff2a5";
     ctx.font = "bold 16px sans-serif";
     ctx.fillText("スタートを押して、お祭りへ！", 180, 416);
-
-    ctx.restore();
   }
 
-  // ステージクリア画面
   function drawCelebration() {
     drawBackground();
+    drawPanel();
 
-    ctx.fillStyle = "rgba(45, 32, 35, 0.72)";
-    ctx.fillRect(20, 45, 320, 365);
+    const phase = (animationTime % 2) / 2;
+    drawFirework(65, 160, "#f28b85", phase);
+    drawFirework(295, 145, "#f4d476", (phase + 0.5) % 1);
+
+    drawLantern(40, 42);
+    drawLantern(302, 42);
 
     ctx.fillStyle = "#fff0a4";
     ctx.font = "bold 24px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("お祭り成功！", WIDTH / 2, 85);
+    ctx.fillText("お祭り成功！", W / 2, 85);
 
     drawMikoshi(130, 125);
-    drawPlayer(164, 260, 32, false);
+    drawCharacter(164, 260, 32, playerType);
 
     collected.forEach((type, index) => {
       const column = index % 6;
@@ -892,49 +1401,46 @@
       const x = 68 + column * 40;
       const y = 310 + row * 40;
 
-      drawFriend(x, y, 28, type);
+      drawCharacter(x, y, 28, type);
     });
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 18px sans-serif";
-    ctx.fillText("わっしょい！", WIDTH / 2, 395);
+    ctx.fillText("わっしょい！", W / 2, 410);
   }
 
-  // 全ステージクリア後のエンディング
   function drawEnding() {
     drawBackground();
+    drawPanel();
 
-    ctx.save();
+    const phase = (animationTime % 2) / 2;
+    drawFirework(63, 155, "#ef8e80", phase);
+    drawFirework(298, 150, "#f5d67b", (phase + 0.5) % 1);
 
-    ctx.fillStyle = "rgba(42, 32, 45, 0.9)";
-    ctx.fillRect(15, 18, 330, 444);
-
-    ctx.strokeStyle = "#f5d67b";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(22, 25, 316, 430);
+    drawLantern(38, 40);
+    drawLantern(304, 40);
 
     ctx.textAlign = "center";
 
     ctx.fillStyle = "#ffe376";
     ctx.font = "bold 23px sans-serif";
-    ctx.fillText("全ステージクリア！", 180, 65);
+    ctx.fillText("全ステージクリア！", 180, 67);
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 14px sans-serif";
-    ctx.fillText("みんなの力で、お祭りは大成功！", 180, 99);
-    ctx.fillText("担ぐくんの冒険は、まだまだ続く。", 180, 123);
+    ctx.fillText("みんなの力で、お祭りは大成功！", 180, 100);
+    ctx.fillText("担ぐくんの冒険は、まだまだ続く。", 180, 124);
 
     drawMikoshi(130, 155);
-    drawPlayer(164, 270, 32, false);
+    drawCharacter(164, 270, 32, playerType);
 
-    // 最後のステージで集めた仲間たち
     collected.forEach((type, index) => {
       const column = index % 6;
       const row = Math.floor(index / 6);
       const x = 68 + column * 40;
       const y = 315 + row * 38;
 
-      drawFriend(x, y, 28, type);
+      drawCharacter(x, y, 28, type);
     });
 
     ctx.fillStyle = "#ffe376";
@@ -944,9 +1450,11 @@
     ctx.fillStyle = "#ffffff";
     ctx.font = "14px sans-serif";
     ctx.fillText("遊んでくれて、ありがとう！", 180, 439);
-
-    ctx.restore();
   }
+
+  // ----------------------------
+  // 画面の描画
+  // ----------------------------
 
   function draw() {
     if (state === "ready") {
@@ -969,9 +1477,14 @@
     if (gate) drawGate();
 
     for (const friend of fallingFriends) {
-      drawFriend(friend.x, friend.y, friend.w, friend.type);
+      drawCharacter(
+        friend.x,
+        friend.y,
+        friend.w,
+        friend.type
+      );
 
-      ctx.fillStyle = "#283d2b";
+      ctx.fillStyle = "#243b2b";
       ctx.font = "bold 11px sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(
@@ -991,15 +1504,21 @@
 
     drawFollowers();
 
-    // 無敵中は点滅。最初の短い間はしょんぼり
-    if (invincible <= 0 || Math.floor(invincible * 8) % 2 === 0) {
-      drawPlayer(
+    // ダメージ後は点滅し、最初はしょんぼり
+    if (
+      invincible <= 0 ||
+      Math.floor(invincible * 8) % 2 === 0
+    ) {
+      drawCharacter(
         player.x,
         player.y,
         player.w,
+        playerType,
         invincible > 1
       );
     }
+
+    drawParticles();
   }
 
   function loop(time) {
@@ -1008,16 +1527,18 @@
       : 0;
 
     lastTime = time;
+
     update(dt);
     draw();
+
     requestAnimationFrame(loop);
   }
 
   updateInfo();
+  updateSoundButton();
   requestAnimationFrame(loop);
 })();
 </script>
-  
-<script src="bgm.js"></script>
+
 </body>
 </html>
