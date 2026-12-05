@@ -71,22 +71,34 @@
       justify-content: center;
       flex-wrap: wrap;
       gap: 8px;
+      max-width: 440px;
+      margin: 0 auto;
     }
 
     button {
       border: 0;
       border-radius: 8px;
-      padding: 12px 20px;
+      padding: 12px 16px;
       background: #ffd85e;
       color: #493000;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: bold;
       cursor: pointer;
     }
 
     button:disabled {
-      opacity: 0.55;
+      opacity: 0.5;
       cursor: default;
+    }
+
+    #pauseButton {
+      background: #cae4fa;
+      color: #274760;
+    }
+
+    #titleButton {
+      background: #f4d6c7;
+      color: #684033;
     }
 
     #soundButton {
@@ -123,6 +135,8 @@
 
   <div class="buttons">
     <button id="actionButton" type="button">スタート</button>
+    <button id="pauseButton" type="button" disabled>一時停止</button>
+    <button id="titleButton" type="button" hidden>タイトルに戻る</button>
     <button id="soundButton" type="button" aria-pressed="false">
       🔇 音をオン
     </button>
@@ -145,7 +159,10 @@
   const healthText = document.getElementById("health");
   const friendsText = document.getElementById("friends");
   const message = document.getElementById("message");
+
   const actionButton = document.getElementById("actionButton");
+  const pauseButton = document.getElementById("pauseButton");
+  const titleButton = document.getElementById("titleButton");
   const soundButton = document.getElementById("soundButton");
 
   const W = canvas.width;
@@ -158,9 +175,9 @@
       level: "初級",
       icon: "🌳",
       scenery: "forest",
-      target: 5,
+      target: 3,
       firstFriend: 8,
-      friendInterval: 10,
+      friendInterval: 20,
       obstacleInterval: 2.8,
       obstacleSpeed: 90
     },
@@ -169,9 +186,9 @@
       level: "中級",
       icon: "🌊",
       scenery: "sea",
-      target: 8,
+      target: 4,
       firstFriend: 8,
-      friendInterval: 10,
+      friendInterval: 23,
       obstacleInterval: 2.5,
       obstacleSpeed: 100
     },
@@ -180,9 +197,9 @@
       level: "上級",
       icon: "🏙️",
       scenery: "city",
-      target: 12,
+      target: 5,
       firstFriend: 5,
-      friendInterval: 9,
+      friendInterval: 25.5,
       obstacleInterval: 2.2,
       obstacleSpeed: 110
     }
@@ -218,12 +235,13 @@
   let stageIndex = 0;
   let state = "ready";
   let health = MAX_HEALTH;
+
   let collected = [];
   let fallingFriends = [];
   let obstacles = [];
   let items = [];
-  let gate = null;
   let particles = [];
+  let gate = null;
 
   let elapsed = 0;
   let nextFriend = 0;
@@ -252,8 +270,6 @@
   let nextBeat = 0;
   let beatIndex = 0;
 
-  // ラ・ド・レ・ミ・ソを中心にした旋律
-  // 0は休符
   const melody = [
     440.00, 523.25, 587.33, 659.25,
     783.99, 659.25, 587.33, 523.25,
@@ -280,10 +296,28 @@
     if (audio) return;
 
     audio = new AudioContextClass();
-
     master = audio.createGain();
     master.gain.value = 0;
     master.connect(audio.destination);
+  }
+
+  function updateAudioVolume() {
+    if (!audio || !master) return;
+
+    const shouldPlay =
+      soundEnabled &&
+      state !== "paused" &&
+      !document.hidden;
+
+    master.gain.setTargetAtTime(
+      shouldPlay ? 0.14 : 0,
+      audio.currentTime,
+      0.02
+    );
+
+    if (shouldPlay) {
+      nextBeat = audio.currentTime + 0.05;
+    }
   }
 
   function tone(frequency, when, duration, volume, type) {
@@ -349,6 +383,7 @@
       !soundEnabled ||
       !audio ||
       audio.state !== "running" ||
+      state === "paused" ||
       document.hidden
     ) {
       return;
@@ -356,7 +391,6 @@
 
     const now = audio.currentTime;
 
-    // 別タブから戻ったときに、音をまとめて再生しない
     if (nextBeat < now - 0.5) {
       nextBeat = now + 0.05;
     }
@@ -364,10 +398,8 @@
     while (nextBeat < now + 0.1) {
       const note = melody[beatIndex % melody.length];
 
-      // 笛をイメージしたメロディー
       tone(note, nextBeat, 0.26, 0.38, "sine");
 
-      // 太鼓のリズム
       if (beatIndex % 4 === 0) {
         drum(nextBeat, true);
       } else if (beatIndex % 4 === 2) {
@@ -383,7 +415,9 @@
     if (
       !soundEnabled ||
       !audio ||
-      audio.state !== "running"
+      audio.state !== "running" ||
+      state === "paused" ||
+      document.hidden
     ) {
       return;
     }
@@ -392,7 +426,7 @@
 
     if (kind === "friend") {
       tone(659.25, now, 0.12, 0.35, "triangle");
-      tone(880.00, now + 0.10, 0.18, 0.35, "triangle");
+      tone(880, now + 0.10, 0.18, 0.35, "triangle");
     } else if (kind === "damage") {
       tone(330, now, 0.15, 0.35, "triangle");
       tone(220, now + 0.12, 0.22, 0.35, "triangle");
@@ -403,7 +437,7 @@
     } else if (kind === "gate") {
       tone(587.33, now, 0.16, 0.35, "triangle");
       tone(783.99, now + 0.14, 0.16, 0.35, "triangle");
-      tone(880.00, now + 0.28, 0.3, 0.35, "triangle");
+      tone(880, now + 0.28, 0.3, 0.35, "triangle");
     } else if (kind === "clear") {
       tone(523.25, now, 0.15, 0.4, "triangle");
       tone(659.25, now + 0.14, 0.15, 0.4, "triangle");
@@ -424,13 +458,7 @@
       updateSoundButton();
 
       if (!soundEnabled) {
-        if (audio && master) {
-          master.gain.setTargetAtTime(
-            0,
-            audio.currentTime,
-            0.02
-          );
-        }
+        updateAudioVolume();
         return;
       }
 
@@ -445,31 +473,32 @@
           return;
         }
 
-        master.gain.setTargetAtTime(
-          0.14,
-          audio.currentTime,
-          0.03
-        );
-
-        nextBeat = audio.currentTime + 0.05;
+        updateAudioVolume();
         soundEffect("friend");
       } catch (error) {
         if (thisSession !== soundSession) return;
 
         soundEnabled = false;
         updateSoundButton();
-        alert("音を再生できませんでした。端末の音量設定も確認してね。");
+        updateAudioVolume();
+
+        alert(
+          "音を再生できませんでした。端末の音量設定も確認してね。"
+        );
       }
     });
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && soundEnabled && audio) {
-      nextBeat = audio.currentTime + 0.05;
+    updateAudioVolume();
 
-      if (audio.state !== "running") {
-        audio.resume().catch(() => {});
-      }
+    if (
+      !document.hidden &&
+      soundEnabled &&
+      audio &&
+      audio.state !== "running"
+    ) {
+      audio.resume().catch(() => {});
     }
   });
 
@@ -499,17 +528,24 @@
       collected.length + " / " + stage.target;
   }
 
+  function resetControls() {
+    dragging = false;
+    leftPressed = false;
+    rightPressed = false;
+  }
+
   function startStage() {
     const stage = currentStage();
 
     state = "playing";
     health = MAX_HEALTH;
+
     collected = [];
     fallingFriends = [];
     obstacles = [];
     items = [];
-    gate = null;
     particles = [];
+    gate = null;
 
     player.x = (W - player.w) / 2;
 
@@ -520,30 +556,46 @@
     invincible = 0;
     roadScroll = 0;
 
-    dragging = false;
-    leftPressed = false;
-    rightPressed = false;
-
+    resetControls();
     updateInfo();
-    message.textContent = "仲間を" + stage.target + "人集めよう！";
+    updateAudioVolume();
+
+    message.textContent =
+      "仲間を" + stage.target + "人集めよう！";
+
     actionButton.disabled = true;
     actionButton.textContent = "プレイ中";
+
+    pauseButton.disabled = false;
+    pauseButton.textContent = "一時停止";
+
+    titleButton.hidden = false;
   }
 
   function gameOver() {
     state = "over";
-    message.textContent = "ゲームオーバー！もう一度挑戦しよう";
+    resetControls();
+
+    message.textContent =
+      "ゲームオーバー！もう一度挑戦しよう";
+
     actionButton.disabled = false;
     actionButton.textContent = "もう一度挑戦";
+
+    pauseButton.disabled = true;
+    pauseButton.textContent = "一時停止";
   }
 
   function clearStage() {
+    resetControls();
     actionButton.disabled = false;
-    soundEffect("clear");
+    pauseButton.disabled = true;
+    pauseButton.textContent = "一時停止";
 
     if (stageIndex === stages.length - 1) {
       state = "complete";
-      message.textContent = "🎉 全ステージクリア！お祭り大成功！";
+      message.textContent =
+        "🎉 全ステージクリア！お祭り大成功！";
       actionButton.textContent = "タイトルへ戻る";
     } else {
       state = "clear";
@@ -551,26 +603,39 @@
         "🎉 お祭り成功！" + currentStage().name + "クリア！";
       actionButton.textContent = "次のステージへ";
     }
+
+    soundEffect("clear");
   }
 
   function returnToTitle() {
     stageIndex = 0;
     state = "ready";
     health = MAX_HEALTH;
+
     collected = [];
     fallingFriends = [];
     obstacles = [];
     items = [];
-    gate = null;
     particles = [];
+    gate = null;
 
     player.x = (W - player.w) / 2;
     invincible = 0;
     roadScroll = 0;
 
+    resetControls();
     updateInfo();
+    updateAudioVolume();
+
     message.textContent = "スタートを押してね！";
+
+    actionButton.disabled = false;
     actionButton.textContent = "スタート";
+
+    pauseButton.disabled = true;
+    pauseButton.textContent = "一時停止";
+
+    titleButton.hidden = true;
   }
 
   actionButton.addEventListener("click", () => {
@@ -581,6 +646,51 @@
       startStage();
     } else if (state === "complete") {
       returnToTitle();
+    }
+  });
+
+  pauseButton.addEventListener("click", () => {
+    if (state === "playing") {
+      state = "paused";
+      resetControls();
+
+      pauseButton.textContent = "再開";
+      message.textContent = "一時停止中。「再開」を押してね。";
+
+      updateAudioVolume();
+    } else if (state === "paused") {
+      state = "playing";
+      resetControls();
+
+      pauseButton.textContent = "一時停止";
+
+      message.textContent = gate
+        ? "祭り会場の入り口を目指そう！"
+        : "仲間を集めよう！";
+
+      updateAudioVolume();
+    }
+  });
+
+  titleButton.addEventListener("click", () => {
+    const wasPlaying = state === "playing";
+
+    // 確認画面を開く間もゲームを止める
+    if (wasPlaying) {
+      state = "paused";
+      resetControls();
+      updateAudioVolume();
+    }
+
+    const confirmed = window.confirm(
+      "タイトルに戻りますか？\n今のステージの進行はリセットされます。"
+    );
+
+    if (confirmed) {
+      returnToTitle();
+    } else if (wasPlaying) {
+      state = "playing";
+      updateAudioVolume();
     }
   });
 
@@ -643,7 +753,9 @@
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         life: 0.5 + Math.random() * 0.4,
-        color: colors[Math.floor(Math.random() * colors.length)]
+        color: colors[
+          Math.floor(Math.random() * colors.length)
+        ]
       });
     }
   }
@@ -673,7 +785,9 @@
   });
 
   canvas.addEventListener("pointermove", event => {
-    if (dragging) movePlayerTo(event.clientX);
+    if (dragging) {
+      movePlayerTo(event.clientX);
+    }
   });
 
   canvas.addEventListener("pointerup", () => {
@@ -703,21 +817,24 @@
   });
 
   window.addEventListener("keyup", event => {
-    if (event.key === "ArrowLeft") leftPressed = false;
-    if (event.key === "ArrowRight") rightPressed = false;
+    if (event.key === "ArrowLeft") {
+      leftPressed = false;
+    }
+
+    if (event.key === "ArrowRight") {
+      rightPressed = false;
+    }
   });
 
-  window.addEventListener("blur", () => {
-    leftPressed = false;
-    rightPressed = false;
-    dragging = false;
-  });
+  window.addEventListener("blur", resetControls);
 
   // ----------------------------
   // ゲームの進行
   // ----------------------------
 
   function update(dt) {
+    if (state === "paused") return;
+
     animationTime += dt;
     updateMusic();
 
@@ -727,7 +844,9 @@
       particle.life -= dt;
     });
 
-    particles = particles.filter(particle => particle.life > 0);
+    particles = particles.filter(
+      particle => particle.life > 0
+    );
 
     if (state !== "playing") return;
 
@@ -745,6 +864,7 @@
       Math.min(W - player.w, player.x)
     );
 
+    // 仲間を取り逃しても、次の仲間が現れる
     if (!gate && elapsed >= nextFriend) {
       spawnFriend();
       nextFriend += stage.friendInterval;
@@ -777,7 +897,12 @@
         updateInfo();
 
         if (collected.length >= stage.target) {
-          gate = { x: 30, y: -75, w: 300, h: 70 };
+          gate = {
+            x: 30,
+            y: -75,
+            w: 300,
+            h: 70
+          };
 
           message.textContent =
             "仲間が集まった！祭り会場へ向かおう！";
@@ -846,7 +971,8 @@
 
         if (health < MAX_HEALTH) {
           health++;
-          message.textContent = "アシタスキで元気回復！";
+          message.textContent =
+            "アシタスキで元気回復！";
         } else {
           message.textContent =
             "アシタスキをゲット！元気は満タン！";
@@ -868,151 +994,231 @@
         return;
       }
 
+      // 入り口を通り過ぎたら、もう一度現れる
       if (gate.y > H) {
         gate.y = -75;
-        message.textContent = "祭り会場の入り口を目指そう！";
+        message.textContent =
+          "祭り会場の入り口を目指そう！";
       }
     }
   }
 
   // ----------------------------
-  // ドット絵：キャラクター
+  // 32×32のドット絵
   // ----------------------------
 
-  function drawCharacter(x, y, size, type, sad = false) {
-    const p = size / 16;
+  const spriteCache = {};
 
-    function block(color, bx, by, bw, bh) {
-      ctx.fillStyle = color;
-      ctx.fillRect(
-        Math.round(x + bx * p),
-        Math.round(y + by * p),
-        Math.ceil(bw * p),
-        Math.ceil(bh * p)
-      );
+  function makeSprite(type, sad) {
+    const image = document.createElement("canvas");
+    image.width = 32;
+    image.height = 32;
+
+    const art = image.getContext("2d");
+    const kind = type.kind;
+
+    function block(color, x, y, w, h) {
+      art.fillStyle = color;
+      art.fillRect(x, y, w, h);
     }
 
-    const kind = type.kind;
     const isHuman =
       kind === "player" ||
       kind === "child" ||
       kind === "adult";
 
     if (isHuman) {
-      // 髪と顔
-      block("#302b36", 3, 1, 10, 4);
-      block("#302b36", 2, 3, 12, 4);
-      block(type.color, 3, 4, 10, 6);
-
-      // 白いはちまき
-      block("#fff8e8", 2, 3, 12, 2);
-      block("#e24e48", 7, 3, 2, 2);
-
       if (kind === "player") {
-        block("#fff8e8", 13, 2, 2, 2);
-        block("#e24e48", 14, 2, 2, 1);
-      }
+        // 担ぐくん：丸い顔、白いはちまき、紺のはっぴ
+        block("#302b36", 8, 2, 16, 4);
+        block("#302b36", 6, 5, 20, 8);
+        block("#f3bf93", 7, 7, 18, 12);
+        block("#e7a982", 7, 14, 2, 3);
+        block("#e7a982", 23, 14, 2, 3);
 
-      if (kind === "adult") {
-        block("#654238", 4, 1, 8, 1);
-      }
+        block("#fff9e9", 5, 5, 22, 3);
+        block("#e34a45", 14, 5, 4, 3);
+        block("#fff9e9", 26, 4, 4, 2);
+        block("#fff9e9", 27, 7, 3, 2);
 
-      // 顔
-      block("#302b36", 5, 6, 1, 2);
-      block("#302b36", 10, 6, 1, 2);
-      block("#e9837c", 3, 8, 2, 1);
-      block("#e9837c", 11, 8, 2, 1);
+        block("#302b36", 10, 10, 2, 3);
+        block("#302b36", 20, 10, 2, 3);
+        block("#ffffff", 11, 10, 1, 1);
+        block("#ffffff", 21, 10, 1, 1);
 
-      if (sad) {
-        block("#8c4b47", 7, 9, 2, 1);
-        block("#8c4b47", 6, 10, 1, 1);
-        block("#8c4b47", 9, 10, 1, 1);
+        block("#e98e83", 8, 14, 3, 1);
+        block("#e98e83", 21, 14, 3, 1);
+
+        if (sad) {
+          block("#974c45", 14, 16, 4, 1);
+          block("#974c45", 13, 17, 1, 1);
+          block("#974c45", 18, 17, 1, 1);
+        } else {
+          block("#974c45", 14, 15, 4, 1);
+          block("#974c45", 13, 14, 1, 1);
+          block("#974c45", 18, 14, 1, 1);
+        }
+      } else if (kind === "adult") {
+        // おとな：髪を見せ、緑のはっぴで担ぐくんと区別
+        block("#47332c", 6, 3, 20, 10);
+        block("#47332c", 8, 1, 16, 4);
+        block("#dda77c", 7, 7, 18, 12);
+        block("#c98e68", 7, 14, 2, 3);
+        block("#c98e68", 23, 14, 2, 3);
+
+        block("#47332c", 8, 5, 4, 3);
+        block("#47332c", 12, 4, 6, 2);
+        block("#47332c", 19, 5, 5, 3);
+
+        block("#4c342d", 9, 9, 4, 1);
+        block("#4c342d", 19, 9, 4, 1);
+        block("#302b36", 10, 11, 2, 2);
+        block("#302b36", 20, 11, 2, 2);
+
+        block("#a05e4b", 13, 16, 6, 1);
+        block("#a05e4b", 14, 17, 4, 1);
       } else {
-        block("#9d4d48", 7, 9, 2, 1);
+        // こども：短い髪と小さな赤いはちまき
+        block("#44312c", 8, 3, 16, 8);
+        block("#f2bd90", 8, 7, 16, 11);
+        block("#fff9e9", 7, 5, 18, 2);
+        block("#e34a45", 15, 5, 2, 2);
+
+        block("#302b36", 11, 10, 2, 2);
+        block("#302b36", 19, 10, 2, 2);
+        block("#e98e83", 9, 14, 2, 1);
+        block("#e98e83", 21, 14, 2, 1);
+        block("#974c45", 14, 15, 4, 1);
       }
     } else if (kind === "bird") {
-      // 鳥の頭とくちばし
-      block("#c69a35", 3, 2, 10, 8);
-      block(type.color, 3, 2, 10, 7);
-      block(type.color, 5, 1, 6, 1);
-      block("#f5a34e", 7, 7, 3, 2);
-      block("#302b36", 5, 5, 1, 1);
-      block("#302b36", 10, 5, 1, 1);
-      block("#fff8e8", 4, 2, 8, 1);
-      block("#e24e48", 7, 2, 2, 1);
+      // 鳥
+      block("#bf963c", 7, 4, 18, 13);
+      block("#f2d262", 7, 3, 18, 13);
+      block("#f8e48b", 10, 3, 12, 3);
+      block("#fff8e8", 9, 4, 14, 2);
+      block("#e34a45", 15, 4, 2, 2);
+
+      block("#302b36", 10, 9, 2, 2);
+      block("#302b36", 20, 9, 2, 2);
+      block("#eb9d42", 14, 12, 5, 3);
+      block("#d27d36", 15, 15, 3, 1);
     } else {
-      // 動物の耳と顔
-      block("#5a4239", 2, 2, 4, 4);
-      block("#5a4239", 10, 2, 4, 4);
-      block(type.color, 3, 3, 3, 3);
-      block(type.color, 10, 3, 3, 3);
+      // 動物たち
+      block("#5a4239", 5, 4, 7, 8);
+      block("#5a4239", 20, 4, 7, 8);
+      block(type.color, 6, 5, 6, 7);
+      block(type.color, 20, 5, 6, 7);
 
       if (kind === "cat") {
-        block(type.color, 3, 0, 3, 4);
-        block(type.color, 10, 0, 3, 4);
-        block("#ef9f9d", 4, 2, 1, 2);
-        block("#ef9f9d", 11, 2, 1, 2);
+        block(type.color, 6, 1, 6, 7);
+        block(type.color, 20, 1, 6, 7);
+        block("#ef9f9d", 8, 3, 2, 3);
+        block("#ef9f9d", 22, 3, 2, 3);
       }
 
       if (kind === "dog") {
-        block("#805331", 2, 3, 2, 5);
-        block("#805331", 12, 3, 2, 5);
+        block("#805331", 4, 7, 4, 9);
+        block("#805331", 24, 7, 4, 9);
       }
 
       if (kind === "bear") {
-        block("#5c3b2d", 2, 1, 4, 4);
-        block("#5c3b2d", 10, 1, 4, 4);
+        block("#5c3b2d", 5, 2, 7, 6);
+        block("#5c3b2d", 20, 2, 7, 6);
+        block("#b5866c", 7, 4, 3, 2);
+        block("#b5866c", 22, 4, 3, 2);
       }
 
       if (kind === "weasel") {
-        block(type.color, 5, 1, 6, 3);
+        block(type.color, 10, 2, 12, 5);
       }
 
-      block("#5a4239", 2, 4, 12, 6);
-      block(type.color, 3, 4, 10, 6);
+      block("#5a4239", 5, 7, 22, 12);
+      block(type.color, 6, 7, 20, 11);
 
       if (kind === "tanuki") {
-        block("#664a3d", 3, 5, 4, 3);
-        block("#664a3d", 9, 5, 4, 3);
+        block("#664a3d", 7, 9, 7, 5);
+        block("#664a3d", 18, 9, 7, 5);
       }
 
       if (kind === "monkey") {
-        block("#edbd96", 4, 5, 8, 4);
+        block("#edbd96", 9, 9, 14, 8);
       }
 
-      if (kind === "weasel") {
-        block("#f0d0a7", 5, 7, 6, 3);
-      } else {
-        block("#f0d7bb", 5, 8, 6, 2);
-      }
+      block("#f0d7bb", 10, 14, 12, 4);
+      block("#302b36", 10, 10, 2, 2);
+      block("#302b36", 20, 10, 2, 2);
+      block("#694a40", 15, 14, 3, 2);
 
-      block("#302b36", 5, 6, 1, 1);
-      block("#302b36", 10, 6, 1, 1);
-      block("#694a40", 7, 8, 2, 1);
+      if (kind === "cat") {
+        block("#8d8580", 6, 14, 3, 1);
+        block("#8d8580", 23, 14, 3, 1);
+      }
     }
 
-    // おそろいのはっぴ
-    block("#183e72", 3, 10, 10, 5);
-    block("#356da5", 4, 10, 8, 4);
-    block("#f4f2e7", 7, 10, 2, 4);
-    block("#f4f2e7", 3, 13, 10, 1);
+    // はっぴ
+    const coat =
+      kind === "adult" ? "#376f59" :
+      kind === "child" ? "#b45c50" :
+      "#356da5";
 
-    // 手と足
-    block(type.color, 1, 10, 2, 3);
-    block(type.color, 13, 10, 2, 3);
-    block("#eae9df", 4, 14, 3, 1);
-    block("#eae9df", 9, 14, 3, 1);
-    block("#30343b", 4, 15, 3, 1);
-    block("#30343b", 9, 15, 3, 1);
+    const coatShadow =
+      kind === "adult" ? "#245440" :
+      kind === "child" ? "#853f3b" :
+      "#183e72";
+
+    block(coatShadow, 6, 19, 20, 10);
+    block(coat, 8, 19, 16, 8);
+
+    // 袖と手
+    block(coatShadow, 3, 20, 5, 6);
+    block(coatShadow, 24, 20, 5, 6);
+    block(type.color, 3, 25, 4, 3);
+    block(type.color, 25, 25, 4, 3);
+
+    // 襟と帯
+    block("#f5f2e6", 13, 19, 2, 7);
+    block("#f5f2e6", 17, 19, 2, 7);
+    block("#f5f2e6", 7, 26, 18, 2);
+
+    if (kind === "player") {
+      block("#e24e48", 15, 26, 2, 2);
+    }
+
+    // 足
+    block("#eeeade", 8, 29, 6, 2);
+    block("#eeeade", 18, 29, 6, 2);
+    block("#30343b", 8, 31, 6, 1);
+    block("#30343b", 18, 31, 6, 1);
+
+    return image;
+  }
+
+  function drawCharacter(x, y, size, type, sad = false) {
+    const key = type.kind + (sad ? "-sad" : "-normal");
+
+    if (!spriteCache[key]) {
+      spriteCache[key] = makeSprite(type, sad);
+    }
+
+    ctx.imageSmoothingEnabled = false;
+
+    ctx.drawImage(
+      spriteCache[key],
+      Math.round(x),
+      Math.round(y),
+      size,
+      size
+    );
   }
 
   // ----------------------------
-  // ドット絵：風景
+  // 風景
   // ----------------------------
 
   function drawTree(x, y) {
     ctx.fillStyle = "#684b32";
     ctx.fillRect(x + 14, y + 30, 12, 27);
+
     ctx.fillStyle = "#805d38";
     ctx.fillRect(x + 18, y + 32, 4, 23);
 
@@ -1056,19 +1262,44 @@
 
   function drawLantern(x, y, scale = 1) {
     ctx.fillStyle = "#49312d";
-    ctx.fillRect(x + 5 * scale, y, 8 * scale, 2 * scale);
+    ctx.fillRect(
+      x + 5 * scale,
+      y,
+      8 * scale,
+      2 * scale
+    );
 
     ctx.fillStyle = "#a9302e";
-    ctx.fillRect(x + 2 * scale, y + 2 * scale, 14 * scale, 16 * scale);
+    ctx.fillRect(
+      x + 2 * scale,
+      y + 2 * scale,
+      14 * scale,
+      16 * scale
+    );
 
     ctx.fillStyle = "#ef7050";
-    ctx.fillRect(x + 4 * scale, y + 3 * scale, 10 * scale, 14 * scale);
+    ctx.fillRect(
+      x + 4 * scale,
+      y + 3 * scale,
+      10 * scale,
+      14 * scale
+    );
 
     ctx.fillStyle = "#ffe4a1";
-    ctx.fillRect(x + 8 * scale, y + 5 * scale, 2 * scale, 10 * scale);
+    ctx.fillRect(
+      x + 8 * scale,
+      y + 5 * scale,
+      2 * scale,
+      10 * scale
+    );
 
     ctx.fillStyle = "#49312d";
-    ctx.fillRect(x + 5 * scale, y + 18 * scale, 8 * scale, 2 * scale);
+    ctx.fillRect(
+      x + 5 * scale,
+      y + 18 * scale,
+      8 * scale,
+      2 * scale
+    );
   }
 
   function drawBackground() {
@@ -1086,7 +1317,11 @@
       ctx.fillRect(75, 0, 5, H);
       ctx.fillRect(280, 0, 5, H);
 
-      for (let y = -120 + offset; y < H + 80; y += 120) {
+      for (
+        let y = -120 + offset;
+        y < H + 80;
+        y += 120
+      ) {
         drawTree(20, y);
         drawTree(300, y + 55);
 
@@ -1106,7 +1341,12 @@
       ctx.fillRect(285, 0, 75, H);
 
       ctx.fillStyle = "#a5e3e4";
-      for (let y = -80 + (roadScroll % 80); y < H; y += 80) {
+
+      for (
+        let y = -80 + (roadScroll % 80);
+        y < H;
+        y += 80
+      ) {
         ctx.fillRect(296, y + 15, 32, 4);
         ctx.fillRect(321, y + 38, 28, 4);
         ctx.fillRect(300, y + 62, 18, 3);
@@ -1119,7 +1359,11 @@
       ctx.fillRect(75, 0, 5, H);
       ctx.fillRect(280, 0, 5, H);
 
-      for (let y = -120 + offset; y < H + 80; y += 120) {
+      for (
+        let y = -120 + offset;
+        y < H + 80;
+        y += 120
+      ) {
         ctx.fillStyle = "#f7eee0";
         ctx.fillRect(25, y + 32, 10, 6);
         ctx.fillRect(29, y + 28, 5, 4);
@@ -1138,16 +1382,25 @@
       ctx.fillRect(75, 0, 5, H);
       ctx.fillRect(280, 0, 5, H);
 
-      for (let y = -120 + offset; y < H + 100; y += 120) {
+      for (
+        let y = -120 + offset;
+        y < H + 100;
+        y += 120
+      ) {
         drawBuilding(8, y, "#657d91");
         drawBuilding(298, y + 55, "#897384");
       }
     }
 
-    // 道の小さな模様
-    ctx.fillStyle = scenery === "city" ? "#cbd0c9" : "#c2ad7e";
+    ctx.fillStyle = scenery === "city"
+      ? "#cbd0c9"
+      : "#c2ad7e";
 
-    for (let y = -80 + (roadScroll % 80); y < H; y += 80) {
+    for (
+      let y = -80 + (roadScroll % 80);
+      y < H;
+      y += 80
+    ) {
       ctx.fillRect(130, y, 12, 5);
       ctx.fillRect(220, y + 35, 10, 5);
     }
@@ -1192,6 +1445,7 @@
     ctx.fillRect(item.x + 4, item.y + 4, 24, 24);
 
     ctx.fillStyle = "#d53d3c";
+
     for (let i = 0; i < 5; i++) {
       ctx.fillRect(
         item.x + 4 + i * 4,
@@ -1204,7 +1458,11 @@
     ctx.fillStyle = "#8b1f1f";
     ctx.font = "bold 10px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("アシタスキ", item.x + 16, item.y - 4);
+    ctx.fillText(
+      "アシタスキ",
+      item.x + 16,
+      item.y - 4
+    );
   }
 
   function drawObstacle(obstacle) {
@@ -1249,11 +1507,14 @@
 
       const x = Math.max(
         0,
-        Math.min(W - 18, player.x + 7 + (column - 1) * 23)
+        Math.min(
+          W - 22,
+          player.x + 5 + (column - 1) * 25
+        )
       );
 
-      const y = 399 + row * 20;
-      drawCharacter(x, y, 18, type);
+      const y = 398 + row * 25;
+      drawCharacter(x, y, 22, type);
     });
   }
 
@@ -1274,7 +1535,6 @@
   // ----------------------------
 
   function drawMikoshi(x, y) {
-    // 担ぎ棒
     ctx.fillStyle = "#6b452b";
     ctx.fillRect(x - 42, y + 86, 184, 10);
     ctx.fillRect(x - 28, y + 100, 156, 8);
@@ -1282,7 +1542,6 @@
     ctx.fillStyle = "#bd8c4b";
     ctx.fillRect(x - 38, y + 87, 176, 3);
 
-    // 神輿の本体
     ctx.fillStyle = "#432d2b";
     ctx.fillRect(x + 12, y + 38, 76, 48);
 
@@ -1294,7 +1553,6 @@
     ctx.fillRect(x + 45, y + 49, 10, 27);
     ctx.fillRect(x + 65, y + 49, 10, 27);
 
-    // 屋根
     ctx.fillStyle = "#4b3330";
     ctx.fillRect(x + 5, y + 32, 90, 9);
     ctx.fillRect(x + 15, y + 23, 70, 9);
@@ -1318,7 +1576,12 @@
       const px = x + Math.cos(angle) * radius;
       const py = y + Math.sin(angle) * radius;
 
-      ctx.fillRect(Math.round(px), Math.round(py), 4, 4);
+      ctx.fillRect(
+        Math.round(px),
+        Math.round(py),
+        4,
+        4
+      );
     }
 
     ctx.fillStyle = "#fff5ce";
@@ -1346,8 +1609,14 @@
     drawLantern(298, 38, 1.2);
 
     const phase = (animationTime % 2) / 2;
+
     drawFirework(65, 270, "#ef8e80", phase);
-    drawFirework(295, 255, "#f5d67b", (phase + 0.5) % 1);
+    drawFirework(
+      295,
+      255,
+      "#f5d67b",
+      (phase + 0.5) % 1
+    );
 
     ctx.textAlign = "center";
 
@@ -1357,12 +1626,20 @@
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 15px sans-serif";
-    ctx.fillText("みんなでつなごう、お祭りの輪！", 180, 108);
+    ctx.fillText(
+      "みんなでつなごう、お祭りの輪！",
+      180,
+      108
+    );
 
     ctx.font = "14px sans-serif";
     ctx.fillText("人手やお金が足りなくて、", 180, 145);
     ctx.fillText("なくなっていくお祭り。", 180, 168);
-    ctx.fillText("仲間を集めて、祭りを成功させよう！", 180, 191);
+    ctx.fillText(
+      "仲間を集めて、祭りを成功させよう！",
+      180,
+      191
+    );
 
     drawMikoshi(130, 207);
     drawCharacter(164, 333, 32, playerType);
@@ -1373,7 +1650,11 @@
 
     ctx.fillStyle = "#fff2a5";
     ctx.font = "bold 16px sans-serif";
-    ctx.fillText("スタートを押して、お祭りへ！", 180, 416);
+    ctx.fillText(
+      "スタートを押して、お祭りへ！",
+      180,
+      416
+    );
   }
 
   function drawCelebration() {
@@ -1381,8 +1662,14 @@
     drawPanel();
 
     const phase = (animationTime % 2) / 2;
+
     drawFirework(65, 160, "#f28b85", phase);
-    drawFirework(295, 145, "#f4d476", (phase + 0.5) % 1);
+    drawFirework(
+      295,
+      145,
+      "#f4d476",
+      (phase + 0.5) % 1
+    );
 
     drawLantern(40, 42);
     drawLantern(302, 42);
@@ -1396,12 +1683,8 @@
     drawCharacter(164, 260, 32, playerType);
 
     collected.forEach((type, index) => {
-      const column = index % 6;
-      const row = Math.floor(index / 6);
-      const x = 68 + column * 40;
-      const y = 310 + row * 40;
-
-      drawCharacter(x, y, 28, type);
+      const x = 68 + index * 45;
+      drawCharacter(x, 320, 32, type);
     });
 
     ctx.fillStyle = "#ffffff";
@@ -1414,8 +1697,14 @@
     drawPanel();
 
     const phase = (animationTime % 2) / 2;
+
     drawFirework(63, 155, "#ef8e80", phase);
-    drawFirework(298, 150, "#f5d67b", (phase + 0.5) % 1);
+    drawFirework(
+      298,
+      150,
+      "#f5d67b",
+      (phase + 0.5) % 1
+    );
 
     drawLantern(38, 40);
     drawLantern(304, 40);
@@ -1428,19 +1717,23 @@
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 14px sans-serif";
-    ctx.fillText("みんなの力で、お祭りは大成功！", 180, 100);
-    ctx.fillText("担ぐくんの冒険は、まだまだ続く。", 180, 124);
+    ctx.fillText(
+      "みんなの力で、お祭りは大成功！",
+      180,
+      100
+    );
+    ctx.fillText(
+      "担ぐくんの冒険は、まだまだ続く。",
+      180,
+      124
+    );
 
     drawMikoshi(130, 155);
     drawCharacter(164, 270, 32, playerType);
 
     collected.forEach((type, index) => {
-      const column = index % 6;
-      const row = Math.floor(index / 6);
-      const x = 68 + column * 40;
-      const y = 315 + row * 38;
-
-      drawCharacter(x, y, 28, type);
+      const x = 68 + index * 45;
+      drawCharacter(x, 325, 32, type);
     });
 
     ctx.fillStyle = "#ffe376";
@@ -1449,7 +1742,29 @@
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "14px sans-serif";
-    ctx.fillText("遊んでくれて、ありがとう！", 180, 439);
+    ctx.fillText(
+      "遊んでくれて、ありがとう！",
+      180,
+      439
+    );
+  }
+
+  function drawPauseOverlay() {
+    ctx.fillStyle = "rgba(16, 28, 30, 0.78)";
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = "#fff0a4";
+    ctx.font = "bold 27px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("一時停止中", W / 2, 225);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 15px sans-serif";
+    ctx.fillText(
+      "「再開」を押して続けよう！",
+      W / 2,
+      260
+    );
   }
 
   // ----------------------------
@@ -1504,7 +1819,6 @@
 
     drawFollowers();
 
-    // ダメージ後は点滅し、最初はしょんぼり
     if (
       invincible <= 0 ||
       Math.floor(invincible * 8) % 2 === 0
@@ -1519,6 +1833,10 @@
     }
 
     drawParticles();
+
+    if (state === "paused") {
+      drawPauseOverlay();
+    }
   }
 
   function loop(time) {
