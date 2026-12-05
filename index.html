@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>それゆけ！担ぐくん</title>
+</head>
+<body>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 12px;
+    background: #24372c;
+    color: #fff;
+    font-family: sans-serif;
+    text-align: center;
+  }
+
+  h1 {
+    margin: 6px 0;
+    font-size: 24px;
+  }
+
+  #stageName {
+    margin: 4px 0 10px;
+    color: #d5f5c7;
+    font-weight: bold;
+  }
+
+  .info {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-weight: bold;
+  }
+
+  #message {
+    min-height: 24px;
+    margin: 8px 0;
+    color: #fff2a5;
+    font-weight: bold;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+    margin: 0 auto 10px;
+    border: 4px solid #f5d67b;
+    border-radius: 8px;
+    background: #7ebf69;
+    touch-action: none;
+    image-rendering: pixelated;
+  }
+
+  button {
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 28px;
+    background: #ffd85e;
+    color: #493000;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .help {
+    margin: 10px auto;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+</style>
+
+<h1>それゆけ！担ぐくん</h1>
+
+<p id="stageName"></p>
+
+<div class="info">
+  <span>元気：<span id="health"></span></span>
+  <span>仲間：<span id="friends"></span></span>
+</div>
+
+<p id="message">スタートを押してね！</p>
+
+<canvas id="game" width="360" height="480">
+  お使いのブラウザはゲーム画面に対応していません。
+</canvas>
+
+<button id="actionButton">スタート</button>
+
+<p class="help">
+  スマホ：画面を指でなぞる<br>
+  PC：マウスでドラッグ、または左右キー
+</p>
+
+<script>
+(() => {
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+
+  const stageNameText = document.getElementById("stageName");
+  const healthText = document.getElementById("health");
+  const friendsText = document.getElementById("friends");
+  const message = document.getElementById("message");
+  const actionButton = document.getElementById("actionButton");
+
+  const WIDTH = canvas.width;
+  const HEIGHT = canvas.height;
+  const MAX_HEALTH = 3;
+
+  // ステージ設定
+  const stages = [
+    {
+      name: "ホンゴウダイ",
+      level: "初級",
+      icon: "🌳",
+      scenery: "forest",
+      target: 5,
+      firstFriend: 8,
+      friendInterval: 10,
+      obstacleInterval: 2.8,
+      obstacleSpeed: 90
+    },
+    {
+      name: "オダワラ",
+      level: "中級",
+      icon: "🌊",
+      scenery: "sea",
+      target: 8,
+      firstFriend: 8,
+      friendInterval: 10,
+      obstacleInterval: 2.5,
+      obstacleSpeed: 100
+    },
+    {
+      name: "テンチョウセツ",
+      level: "上級",
+      icon: "🏙️",
+      scenery: "city",
+      target: 12,
+      firstFriend: 5,
+      friendInterval: 9,
+      obstacleInterval: 2.2,
+      obstacleSpeed: 110
+    }
+  ];
+
+  // 仲間たち
+  const friendTypes = [
+    { name: "こども", color: "#f4bb8b", kind: "human" },
+    { name: "おとな", color: "#d79b72", kind: "human" },
+    { name: "犬", color: "#bc8951", kind: "animal" },
+    { name: "猫", color: "#c9c9c9", kind: "animal" },
+    { name: "たぬき", color: "#9d7652", kind: "animal" },
+    { name: "イタチ", color: "#b87542", kind: "animal" },
+    { name: "鳥", color: "#f1d05a", kind: "bird" },
+    { name: "さる", color: "#a96d4c", kind: "animal" },
+    { name: "クマ", color: "#76503d", kind: "animal" }
+  ];
+
+  const words = ["怖い", "重い", "つらい", "めんどくさい"];
+
+  const player = {
+    x: 164,
+    y: 356,
+    w: 32,
+    h: 32
+  };
+
+  let stageIndex = 0;
+  let state = "ready";
+  let health = MAX_HEALTH;
+  let collected = [];
+  let fallingFriends = [];
+  let obstacles = [];
+  let items = [];
+  let gate = null;
+
+  let elapsed = 0;
+  let nextFriend = 0;
+  let nextObstacle = 0;
+  let nextItem = 0;
+  let invincible = 0;
+  let roadScroll = 0;
+  let lastTime = 0;
+
+  let dragging = false;
+  let leftPressed = false;
+  let rightPressed = false;
+
+  function currentStage() {
+    return stages[stageIndex];
+  }
+
+  function randomX(width) {
+    return Math.random() * (WIDTH - width);
+  }
+
+  function updateInfo() {
+    const stage = currentStage();
+
+    stageNameText.textContent =
+      stage.icon + " " + stage.name + "｜" + stage.level;
+
+    healthText.textContent =
+      "❤️".repeat(health) + "♡".repeat(MAX_HEALTH - health);
+
+    friendsText.textContent =
+      collected.length + " / " + stage.target;
+  }
+
+  function startStage() {
+    const stage = currentStage();
+
+    state = "playing";
+    health = MAX_HEALTH;
+    collected = [];
+    fallingFriends = [];
+    obstacles = [];
+    items = [];
+    gate = null;
+
+    player.x = (WIDTH - player.w) / 2;
+
+    elapsed = 0;
+    nextFriend = stage.firstFriend;
+    nextObstacle = 3;
+    nextItem = 19;
+    invincible = 0;
+    roadScroll = 0;
+
+    dragging = false;
+    leftPressed = false;
+    rightPressed = false;
+
+    updateInfo();
+    message.textContent = "仲間を" + stage.target + "人集めよう！";
+    actionButton.disabled = true;
+    actionButton.textContent = "プレイ中";
+  }
+
+  function gameOver() {
+    state = "over";
+    message.textContent = "ゲームオーバー！もう一度挑戦しよう";
+    actionButton.disabled = false;
+    actionButton.textContent = "もう一度挑戦";
+  }
+
+  function clearStage() {
+    actionButton.disabled = false;
+
+    if (stageIndex === stages.length - 1) {
+      state = "complete";
+      message.textContent = "🎉 全ステージクリア！お祭り大成功！";
+      actionButton.textContent = "タイトルへ戻る";
+    } else {
+      state = "clear";
+      message.textContent =
+        "🎉 お祭り成功！" + currentStage().name + "クリア！";
+      actionButton.textContent = "次のステージへ";
+    }
+  }
+
+  function returnToTitle() {
+    stageIndex = 0;
+    state = "ready";
+    health = MAX_HEALTH;
+    collected = [];
+    fallingFriends = [];
+    obstacles = [];
+    items = [];
+    gate = null;
+
+    player.x = (WIDTH - player.w) / 2;
+    invincible = 0;
+    roadScroll = 0;
+
+    dragging = false;
+    leftPressed = false;
+    rightPressed = false;
+
+    updateInfo();
+    message.textContent = "スタートを押してね！";
+    actionButton.textContent = "スタート";
+  }
+
+  actionButton.addEventListener("click", () => {
+    if (state === "ready" || state === "over") {
+      startStage();
+    } else if (state === "clear") {
+      stageIndex++;
+      startStage();
+    } else if (state === "complete") {
+      returnToTitle();
+    }
+  });
+
+  function overlaps(a, b) {
+    return (
+      a.x < b.x + b.w &&
+      a.x + a.w > b.x &&
+      a.y < b.y + b.h &&
+      a.y + a.h > b.y
+    );
+  }
+
+  function spawnFriend() {
+    const type = friendTypes[
+      Math.floor(Math.random() * friendTypes.length)
+    ];
+
+    fallingFriends.push({
+      x: randomX(28),
+      y: -35,
+      w: 28,
+      h: 28,
+      type
+    });
+  }
+
+  function spawnObstacle() {
+    const word = words[Math.floor(Math.random() * words.length)];
+    const width = word === "めんどくさい" ? 120 : 78;
+
+    obstacles.push({
+      x: randomX(width),
+      y: -35,
+      w: width,
+      h: 29,
+      word
+    });
+  }
+
+  function spawnItem() {
+    items.push({
+      x: randomX(30),
+      y: -35,
+      w: 30,
+      h: 30
+    });
+  }
+
+  function movePlayerTo(clientX) {
+    if (state !== "playing") return;
+
+    const rect = canvas.getBoundingClientRect();
+    const innerLeft = rect.left + canvas.clientLeft;
+    const innerWidth = canvas.clientWidth;
+    const x = (clientX - innerLeft) * WIDTH / innerWidth;
+
+    player.x = Math.max(
+      0,
+      Math.min(WIDTH - player.w, x - player.w / 2)
+    );
+  }
+
+  // スマホ・マウス操作
+  canvas.addEventListener("pointerdown", event => {
+    if (state !== "playing") return;
+
+    dragging = true;
+    canvas.setPointerCapture(event.pointerId);
+    movePlayerTo(event.clientX);
+  });
+
+  canvas.addEventListener("pointermove", event => {
+    if (dragging) movePlayerTo(event.clientX);
+  });
+
+  canvas.addEventListener("pointerup", () => {
+    dragging = false;
+  });
+
+  canvas.addEventListener("pointercancel", () => {
+    dragging = false;
+  });
+
+  canvas.addEventListener("lostpointercapture", () => {
+    dragging = false;
+  });
+
+  // PCの左右キー操作
+  window.addEventListener("keydown", event => {
+    if (state !== "playing") return;
+
+    if (event.key === "ArrowLeft") {
+      leftPressed = true;
+      event.preventDefault();
+    }
+
+    if (event.key === "ArrowRight") {
+      rightPressed = true;
+      event.preventDefault();
+    }
+  });
+
+  window.addEventListener("keyup", event => {
+    if (event.key === "ArrowLeft") leftPressed = false;
+    if (event.key === "ArrowRight") rightPressed = false;
+  });
+
+  window.addEventListener("blur", () => {
+    leftPressed = false;
+    rightPressed = false;
+    dragging = false;
+  });
+
+  function update(dt) {
+    if (state !== "playing") return;
+
+    const stage = currentStage();
+
+    elapsed += dt;
+    roadScroll += 75 * dt;
+    invincible = Math.max(0, invincible - dt);
+
+    if (leftPressed) player.x -= 220 * dt;
+    if (rightPressed) player.x += 220 * dt;
+
+    player.x = Math.max(
+      0,
+      Math.min(WIDTH - player.w, player.x)
+    );
+
+    // 仲間を取り逃しても、また現れる
+    if (!gate && elapsed >= nextFriend) {
+      spawnFriend();
+      nextFriend += stage.friendInterval;
+    }
+
+    if (elapsed >= nextObstacle) {
+      spawnObstacle();
+      nextObstacle += stage.obstacleInterval;
+    }
+
+    if (elapsed >= nextItem) {
+      spawnItem();
+      nextItem += 22;
+    }
+
+    // 仲間を集める
+    for (const friend of fallingFriends) {
+      friend.y += 75 * dt;
+
+      if (overlaps(player, friend)) {
+        friend.remove = true;
+        collected.push(friend.type);
+        updateInfo();
+
+        if (collected.length >= stage.target) {
+          gate = {
+            x: 30,
+            y: -75,
+            w: 300,
+            h: 70
+          };
+
+          message.textContent =
+            "仲間が集まった！祭り会場へ向かおう！";
+
+          break;
+        } else {
+          message.textContent =
+            friend.type.name + "が仲間になった！";
+        }
+      }
+    }
+
+    fallingFriends = fallingFriends.filter(
+      friend => !friend.remove && friend.y < HEIGHT + 40
+    );
+
+    if (gate) {
+      fallingFriends = [];
+    }
+
+    // ネガティブな言葉
+    for (const obstacle of obstacles) {
+      obstacle.y += stage.obstacleSpeed * dt;
+
+      if (overlaps(player, obstacle) && invincible <= 0) {
+        obstacle.remove = true;
+        health--;
+        invincible = 1.5;
+        updateInfo();
+
+        if (health <= 0) {
+          gameOver();
+          return;
+        }
+
+        message.textContent =
+          "しょんぼり…でも、まだ頑張れる！";
+      }
+    }
+
+    obstacles = obstacles.filter(
+      obstacle => !obstacle.remove && obstacle.y < HEIGHT + 40
+    );
+
+    // アシタスキで元気回復
+    for (const item of items) {
+      item.y += 75 * dt;
+
+      if (overlaps(player, item)) {
+        item.remove = true;
+
+        if (health < MAX_HEALTH) {
+          health++;
+          message.textContent = "アシタスキで元気回復！";
+        } else {
+          message.textContent =
+            "アシタスキをゲット！元気は満タン！";
+        }
+
+        updateInfo();
+      }
+    }
+
+    items = items.filter(
+      item => !item.remove && item.y < HEIGHT + 40
+    );
+
+    // 祭り会場の入り口
+    if (gate) {
+      gate.y += 75 * dt;
+
+      if (overlaps(player, gate)) {
+        clearStage();
+        return;
+      }
+
+      // 入り口を通り過ぎたら、もう一度現れる
+      if (gate.y > HEIGHT) {
+        gate.y = -75;
+        message.textContent = "祭り会場の入り口を目指そう！";
+      }
+    }
+  }
+
+  function drawTree(x, y) {
+    ctx.fillStyle = "#805a35";
+    ctx.fillRect(x + 15, y + 32, 12, 25);
+
+    ctx.fillStyle = "#378c49";
+    ctx.fillRect(x + 5, y + 10, 32, 28);
+    ctx.fillRect(x + 11, y + 2, 20, 40);
+
+    ctx.fillStyle = "#58aa59";
+    ctx.fillRect(x + 9, y + 10, 12, 10);
+  }
+
+  function drawBuilding(x, y, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, 54, 100);
+
+    ctx.fillStyle = "#d4e5dd";
+
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 2; col++) {
+        ctx.fillRect(
+          x + 9 + col * 22,
+          y + 10 + row * 21,
+          10,
+          11
+        );
+      }
+    }
+  }
+
+  function drawBackground() {
+    const scenery = currentStage().scenery;
+    const offset = roadScroll % 120;
+
+    if (scenery === "forest") {
+      // 緑豊かなホンゴウダイ
+      ctx.fillStyle = "#78b95f";
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      ctx.fillStyle = "#d8c495";
+      ctx.fillRect(75, 0, 210, HEIGHT);
+
+      ctx.fillStyle = "#b8a477";
+      ctx.fillRect(75, 0, 5, HEIGHT);
+      ctx.fillRect(280, 0, 5, HEIGHT);
+
+      for (let y = -120 + offset; y < HEIGHT + 80; y += 120) {
+        drawTree(25, y);
+        drawTree(306, y + 55);
+      }
+
+    } else if (scenery === "sea") {
+      // 海の近くのオダワラ
+      ctx.fillStyle = "#e8d49c";
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      ctx.fillStyle = "#5ebed3";
+      ctx.fillRect(285, 0, 75, HEIGHT);
+
+      ctx.fillStyle = "#a9e4e7";
+      for (let y = -80 + (roadScroll % 80); y < HEIGHT; y += 80) {
+        ctx.fillRect(300, y + 15, 30, 4);
+        ctx.fillRect(325, y + 38, 25, 4);
+      }
+
+      ctx.fillStyle = "#c9b997";
+      ctx.fillRect(75, 0, 210, HEIGHT);
+
+      ctx.fillStyle = "#ab9d80";
+      ctx.fillRect(75, 0, 5, HEIGHT);
+      ctx.fillRect(280, 0, 5, HEIGHT);
+
+      ctx.fillStyle = "#d1b87d";
+      for (let y = -120 + offset; y < HEIGHT; y += 120) {
+        ctx.fillRect(20, y + 30, 12, 6);
+        ctx.fillRect(44, y + 70, 8, 5);
+      }
+
+    } else {
+      // ビルが並ぶテンチョウセツ
+      ctx.fillStyle = "#a9b9bd";
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      ctx.fillStyle = "#777e86";
+      ctx.fillRect(75, 0, 210, HEIGHT);
+
+      ctx.fillStyle = "#d7d8cb";
+      ctx.fillRect(75, 0, 5, HEIGHT);
+      ctx.fillRect(280, 0, 5, HEIGHT);
+
+      for (let y = -120 + offset; y < HEIGHT + 100; y += 120) {
+        drawBuilding(8, y, "#667d91");
+        drawBuilding(298, y + 55, "#826f80");
+      }
+    }
+
+    // 道の模様
+    ctx.fillStyle = scenery === "city" ? "#cbd0c9" : "#c2ad7e";
+
+    for (let y = -80 + (roadScroll % 80); y < HEIGHT; y += 80) {
+      ctx.fillRect(130, y, 12, 5);
+      ctx.fillRect(220, y + 35, 10, 5);
+    }
+  }
+
+  function drawPlayer(x, y, size, sad) {
+    const p = size / 8;
+
+    function block(color, bx, by, bw, bh) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x + bx * p, y + by * p, bw * p, bh * p);
+    }
+
+    // 髪・はちまき・顔
+    block("#292536", 2, 0, 4, 1);
+    block("#ffffff", 1, 1, 6, 1);
+    block("#d84848", 3, 1, 2, 1);
+    block("#f2bd91", 1, 2, 6, 2);
+
+    // 表情
+    block("#25252a", 2, 2, 1, 1);
+    block("#25252a", 5, 2, 1, 1);
+    block("#aa4b42", 3, sad ? 3.4 : 3, 2, 0.5);
+
+    // はっぴと白い帯
+    block("#244c86", 1, 4, 6, 3);
+    block("#f2bd91", 0, 4, 1, 2);
+    block("#f2bd91", 7, 4, 1, 2);
+    block("#ffffff", 3, 4, 2, 3);
+    block("#ffffff", 1, 6, 6, 1);
+
+    // 足
+    block("#f5f5ec", 1, 7, 2, 1);
+    block("#f5f5ec", 5, 7, 2, 1);
+  }
+
+  function drawFriend(x, y, size, type) {
+    const p = size / 8;
+
+    function block(color, bx, by, bw, bh) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x + bx * p, y + by * p, bw * p, bh * p);
+    }
+
+    if (type.kind === "human") {
+      block("#373037", 1, 0, 6, 2);
+      block(type.color, 1, 2, 6, 3);
+      block("#ffffff", 1, 1, 6, 1);
+    } else if (type.kind === "bird") {
+      block(type.color, 1, 1, 6, 4);
+      block("#e58435", 6, 3, 2, 1);
+      block("#ffffff", 2, 0, 4, 1);
+    } else {
+      block(type.color, 1, 1, 6, 4);
+      block(type.color, 1, 0, 2, 2);
+      block(type.color, 5, 0, 2, 2);
+    }
+
+    block("#29252a", 2, 2, 1, 1);
+    block("#29252a", 5, 2, 1, 1);
+
+    // おそろいのはっぴ
+    block("#356aa2", 1, 5, 6, 2);
+    block("#ffffff", 3, 5, 2, 2);
+    block("#54483f", 1, 7, 2, 1);
+    block("#54483f", 5, 7, 2, 1);
+  }
+
+  function drawGate() {
+    if (!gate) return;
+
+    const x = gate.x;
+    const y = gate.y;
+
+    ctx.fillStyle = "#9d4935";
+    ctx.fillRect(x + 8, y + 10, 10, 60);
+    ctx.fillRect(x + gate.w - 18, y + 10, 10, 60);
+    ctx.fillRect(x, y + 8, gate.w, 9);
+
+    ctx.fillStyle = "#552e27";
+    ctx.fillRect(x + 90, y + 18, 120, 25);
+
+    ctx.fillStyle = "#fff2ca";
+    ctx.font = "bold 15px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("祭り会場", x + gate.w / 2, y + 36);
+
+    // 提灯
+    const lanternPositions = [28, 58, 225, 255];
+
+    for (const position of lanternPositions) {
+      ctx.fillStyle = "#e95a46";
+      ctx.fillRect(x + position, y + 20, 17, 22);
+
+      ctx.fillStyle = "#ffe8a1";
+      ctx.fillRect(x + position + 6, y + 23, 5, 16);
+    }
+  }
+
+  function drawItem(item) {
+    ctx.fillStyle = "#fff4d8";
+    ctx.fillRect(item.x, item.y, item.w, item.h);
+
+    // 赤いタスキ
+    ctx.fillStyle = "#df3939";
+    for (let i = 0; i < 5; i++) {
+      ctx.fillRect(
+        item.x + 4 + i * 4,
+        item.y + 4 + i * 4,
+        9,
+        7
+      );
+    }
+
+    ctx.fillStyle = "#8b1f1f";
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("アシタスキ", item.x + 15, item.y - 4);
+  }
+
+  function drawObstacle(obstacle) {
+    ctx.fillStyle = "#6c526d";
+    ctx.fillRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 15px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(
+      obstacle.word,
+      obstacle.x + obstacle.w / 2,
+      obstacle.y + 20
+    );
+  }
+
+  function drawFollowers() {
+    // 最大12人を3列に並べる
+    collected.forEach((type, index) => {
+      const column = index % 3;
+      const row = Math.floor(index / 3);
+
+      const x = Math.max(
+        0,
+        Math.min(WIDTH - 18, player.x + 7 + (column - 1) * 23)
+      );
+
+      const y = 399 + row * 20;
+
+      drawFriend(x, y, 18, type);
+    });
+  }
+
+  function drawMikoshi(x, y) {
+    // 担ぎ棒
+    ctx.fillStyle = "#704b2e";
+    ctx.fillRect(x - 42, y + 86, 184, 10);
+    ctx.fillRect(x - 28, y + 100, 156, 8);
+
+    // 神輿の本体
+    ctx.fillStyle = "#442d2b";
+    ctx.fillRect(x + 12, y + 38, 76, 48);
+
+    ctx.fillStyle = "#c94638";
+    ctx.fillRect(x + 20, y + 45, 60, 35);
+
+    ctx.fillStyle = "#f5ce62";
+    ctx.fillRect(x + 25, y + 49, 10, 27);
+    ctx.fillRect(x + 45, y + 49, 10, 27);
+    ctx.fillRect(x + 65, y + 49, 10, 27);
+
+    // 屋根
+    ctx.fillStyle = "#4b3330";
+    ctx.fillRect(x + 5, y + 32, 90, 9);
+    ctx.fillRect(x + 15, y + 23, 70, 9);
+    ctx.fillRect(x + 25, y + 15, 50, 8);
+
+    ctx.fillStyle = "#f5ce62";
+    ctx.fillRect(x + 44, y + 3, 12, 12);
+    ctx.fillRect(x + 48, y - 5, 4, 10);
+  }
+
+  // タイトル画面
+  function drawTitle() {
+    drawBackground();
+
+    ctx.save();
+
+    ctx.fillStyle = "rgba(25, 48, 35, 0.88)";
+    ctx.fillRect(15, 18, 330, 444);
+
+    ctx.strokeStyle = "#f5d67b";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(22, 25, 316, 430);
+
+    ctx.textAlign = "center";
+
+    ctx.fillStyle = "#ffe376";
+    ctx.font = "bold 25px sans-serif";
+    ctx.fillText("それゆけ！担ぐくん", 180, 72);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 15px sans-serif";
+    ctx.fillText("みんなでつなごう、お祭りの輪！", 180, 105);
+
+    ctx.font = "14px sans-serif";
+    ctx.fillText("人手やお金が足りなくて、", 180, 145);
+    ctx.fillText("なくなっていくお祭り。", 180, 168);
+    ctx.fillText("仲間を集めて、祭りを成功させよう！", 180, 191);
+
+    drawMikoshi(130, 205);
+    drawPlayer(164, 333, 32, false);
+    drawFriend(76, 337, 28, friendTypes[2]);
+    drawFriend(116, 337, 28, friendTypes[3]);
+    drawFriend(216, 337, 28, friendTypes[4]);
+    drawFriend(256, 337, 28, friendTypes[7]);
+
+    ctx.fillStyle = "#fff2a5";
+    ctx.font = "bold 16px sans-serif";
+    ctx.fillText("スタートを押して、お祭りへ！", 180, 416);
+
+    ctx.restore();
+  }
+
+  // ステージクリア画面
+  function drawCelebration() {
+    drawBackground();
+
+    ctx.fillStyle = "rgba(45, 32, 35, 0.72)";
+    ctx.fillRect(20, 45, 320, 365);
+
+    ctx.fillStyle = "#fff0a4";
+    ctx.font = "bold 24px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("お祭り成功！", WIDTH / 2, 85);
+
+    drawMikoshi(130, 125);
+    drawPlayer(164, 260, 32, false);
+
+    collected.forEach((type, index) => {
+      const column = index % 6;
+      const row = Math.floor(index / 6);
+      const x = 68 + column * 40;
+      const y = 310 + row * 40;
+
+      drawFriend(x, y, 28, type);
+    });
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 18px sans-serif";
+    ctx.fillText("わっしょい！", WIDTH / 2, 395);
+  }
+
+  // 全ステージクリア後のエンディング
+  function drawEnding() {
+    drawBackground();
+
+    ctx.save();
+
+    ctx.fillStyle = "rgba(42, 32, 45, 0.9)";
+    ctx.fillRect(15, 18, 330, 444);
+
+    ctx.strokeStyle = "#f5d67b";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(22, 25, 316, 430);
+
+    ctx.textAlign = "center";
+
+    ctx.fillStyle = "#ffe376";
+    ctx.font = "bold 23px sans-serif";
+    ctx.fillText("全ステージクリア！", 180, 65);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 14px sans-serif";
+    ctx.fillText("みんなの力で、お祭りは大成功！", 180, 99);
+    ctx.fillText("担ぐくんの冒険は、まだまだ続く。", 180, 123);
+
+    drawMikoshi(130, 155);
+    drawPlayer(164, 270, 32, false);
+
+    // 最後のステージで集めた仲間たち
+    collected.forEach((type, index) => {
+      const column = index % 6;
+      const row = Math.floor(index / 6);
+      const x = 68 + column * 40;
+      const y = 315 + row * 38;
+
+      drawFriend(x, y, 28, type);
+    });
+
+    ctx.fillStyle = "#ffe376";
+    ctx.font = "bold 20px sans-serif";
+    ctx.fillText("わっしょい！", 180, 412);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "14px sans-serif";
+    ctx.fillText("遊んでくれて、ありがとう！", 180, 439);
+
+    ctx.restore();
+  }
+
+  function draw() {
+    if (state === "ready") {
+      drawTitle();
+      return;
+    }
+
+    if (state === "complete") {
+      drawEnding();
+      return;
+    }
+
+    if (state === "clear") {
+      drawCelebration();
+      return;
+    }
+
+    drawBackground();
+
+    if (gate) drawGate();
+
+    for (const friend of fallingFriends) {
+      drawFriend(friend.x, friend.y, friend.w, friend.type);
+
+      ctx.fillStyle = "#283d2b";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(
+        friend.type.name,
+        friend.x + friend.w / 2,
+        friend.y - 4
+      );
+    }
+
+    for (const item of items) {
+      drawItem(item);
+    }
+
+    for (const obstacle of obstacles) {
+      drawObstacle(obstacle);
+    }
+
+    drawFollowers();
+
+    // 無敵中は点滅。最初の短い間はしょんぼり
+    if (invincible <= 0 || Math.floor(invincible * 8) % 2 === 0) {
+      drawPlayer(
+        player.x,
+        player.y,
+        player.w,
+        invincible > 1
+      );
+    }
+  }
+
+  function loop(time) {
+    const dt = lastTime
+      ? Math.min((time - lastTime) / 1000, 0.05)
+      : 0;
+
+    lastTime = time;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  updateInfo();
+  requestAnimationFrame(loop);
+})();
+</script>
+  
+<script src="bgm.js"></script>
+</body>
+</html>
