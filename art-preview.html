@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>かつぐくん｜見た目の試作</title>
+  <title>かつぐくん｜お祭りの見た目試作</title>
 
   <style>
     * {
@@ -13,7 +13,7 @@
     body {
       margin: 0;
       padding: 20px 12px 40px;
-      background: #182923;
+      background: #172a25;
       color: #fff5df;
       font-family: sans-serif;
       line-height: 1.7;
@@ -21,11 +21,12 @@
     }
 
     main {
-      max-width: 760px;
+      max-width: 860px;
       margin: 0 auto;
     }
 
     h1 {
+      margin: 0 0 8px;
       color: #ffe39c;
       font-size: 24px;
     }
@@ -36,6 +37,12 @@
       font-size: 20px;
     }
 
+    h3 {
+      margin: 0 0 10px;
+      color: #fff0ad;
+      font-size: 16px;
+    }
+
     p {
       margin: 8px 0;
     }
@@ -43,7 +50,7 @@
     section {
       margin-top: 20px;
       padding: 18px 12px;
-      background: #263b30;
+      background: #263d31;
       border: 2px solid #aa8654;
       border-radius: 10px;
     }
@@ -51,15 +58,14 @@
     canvas {
       display: block;
       image-rendering: pixelated;
-      image-rendering: crisp-edges;
     }
 
-    .logo {
+    .wide-art {
       width: 100%;
-      max-width: 576px;
       height: auto;
-      margin: 12px auto;
-      border: 3px solid #9e774a;
+      margin: 14px auto;
+      border: 3px solid #b18b58;
+      background: #342c31;
     }
 
     .character-list {
@@ -71,25 +77,20 @@
     }
 
     .card {
-      width: 230px;
+      width: 290px;
+      max-width: 100%;
       padding: 12px;
       background: #1b3028;
       border: 1px solid #718d73;
       border-radius: 8px;
     }
 
-    h3 {
-      margin: 0 0 10px;
-      color: #fff0ad;
-      font-size: 16px;
-    }
-
     .character-large {
-      width: 192px;
-      height: 192px;
+      width: 240px;
       max-width: 100%;
+      height: auto;
       margin: 0 auto;
-      background: #d7c59d;
+      background: #d6c49b;
       border: 3px solid #a88c63;
     }
 
@@ -98,35 +99,18 @@
       align-items: end;
       justify-content: center;
       gap: 30px;
-      margin-top: 12px;
+      margin-top: 16px;
     }
 
-    .sizes canvas {
+    .small-art {
       margin: 0 auto;
-      background: #d7c59d;
-    }
-
-    .character-48 {
-      width: 48px;
-      height: 48px;
-    }
-
-    .character-32 {
-      width: 32px;
-      height: 32px;
+      background: #d6c49b;
+      outline: 1px solid #a88c63;
     }
 
     .caption {
       color: #d9e6d8;
       font-size: 12px;
-    }
-
-    .scene {
-      width: 100%;
-      max-width: 576px;
-      height: auto;
-      margin: 12px auto;
-      border: 3px solid #a88c63;
     }
 
     .note {
@@ -145,28 +129,32 @@
 <body>
 <main>
   <h1>それゆけ！かつぐくん</h1>
-  <p>冒険ゲーム風・見た目の試作</p>
+  <p>冒険ゲーム風・お祭りの見た目試作</p>
 
   <section>
-    <h2>① タイトルロゴ</h2>
+    <h2>① お祭りのタイトル</h2>
     <p class="note">
-      赤と金の祭りの看板。文字はドット風の仮デザインです。
+      提灯、旗、花火、神輿でタイトルの周りを飾りました。
     </p>
 
     <canvas
-      id="logo"
-      class="logo"
-      width="384"
-      height="128"
+      id="title"
+      class="wide-art"
+      width="1024"
+      height="512"
       role="img"
-      aria-label="それゆけ！かつぐくんのタイトルロゴ試作"
+      aria-label="提灯と花火に囲まれた、それゆけ！かつぐくんのタイトル"
     ></canvas>
+
+    <p class="note">
+      タイトルの文字はフォントを使った仮デザインです。
+    </p>
   </section>
 
   <section>
     <h2>② 少年らしいかつぐくん</h2>
     <p class="note">
-      128×128ドットで制作。丸い顔と大きめの目にしました。
+      短い髪、大きめの目、紺のはっぴと白いはちまき。
     </p>
 
     <div class="character-list">
@@ -176,21 +164,23 @@
         <canvas
           id="smileLarge"
           class="character-large"
-          width="128"
-          height="128"
+          width="1024"
+          height="1024"
           role="img"
           aria-label="笑顔のかつぐくん"
         ></canvas>
 
-        <p class="caption">拡大表示</p>
+        <p class="caption">大きく表示</p>
 
         <div class="sizes">
           <div>
             <canvas
               id="smile48"
-              class="character-48"
-              width="128"
-              height="128"
+              class="small-art"
+              width="48"
+              height="48"
+              role="img"
+              aria-label="笑顔のかつぐくん、48ピクセル表示"
             ></canvas>
             <span class="caption">48px表示</span>
           </div>
@@ -198,9 +188,11 @@
           <div>
             <canvas
               id="smile32"
-              class="character-32"
-              width="128"
-              height="128"
+              class="small-art"
+              width="32"
+              height="32"
+              role="img"
+              aria-label="笑顔のかつぐくん、32ピクセル表示"
             ></canvas>
             <span class="caption">32px表示</span>
           </div>
@@ -213,21 +205,23 @@
         <canvas
           id="braveLarge"
           class="character-large"
-          width="128"
-          height="128"
+          width="1024"
+          height="1024"
           role="img"
-          aria-label="キリッとした顔のかつぐくん"
+          aria-label="キリッとしたかつぐくん"
         ></canvas>
 
-        <p class="caption">拡大表示</p>
+        <p class="caption">大きく表示</p>
 
         <div class="sizes">
           <div>
             <canvas
               id="brave48"
-              class="character-48"
-              width="128"
-              height="128"
+              class="small-art"
+              width="48"
+              height="48"
+              role="img"
+              aria-label="キリッとしたかつぐくん、48ピクセル表示"
             ></canvas>
             <span class="caption">48px表示</span>
           </div>
@@ -235,9 +229,11 @@
           <div>
             <canvas
               id="brave32"
-              class="character-32"
-              width="128"
-              height="128"
+              class="small-art"
+              width="32"
+              height="32"
+              role="img"
+              aria-label="キリッとしたかつぐくん、32ピクセル表示"
             ></canvas>
             <span class="caption">32px表示</span>
           </div>
@@ -246,34 +242,34 @@
     </div>
 
     <p class="note">
-      画像を細かくしても、小さく表示すると細部は見えにくくなります。
-      実際のゲームに入れるときは、表示サイズも調整します。
+      小さな表示では細部が見えにくくなります。
+      ゲームに使う際は、サイズも含めて調整します。
     </p>
   </section>
 
   <section>
     <h2>③ ホンゴウダイの風景</h2>
     <p class="note">
-      深い緑の森、土の道、木漏れ日、祭りの飾りを描いた静止画です。
+      木漏れ日の差す森の道に、祭りの旗や提灯を置きました。
     </p>
 
     <canvas
       id="scene"
-      class="scene"
-      width="384"
-      height="256"
+      class="wide-art"
+      width="1024"
+      height="640"
       role="img"
-      aria-label="森の道と祭りの飾りの試作"
+      aria-label="森の道を進むかつぐくんと祭りの飾り"
     ></canvas>
 
     <p class="note">
-      風景は一画面全体を384×256ドットで描いています。
-      ゲームに入れる際は、スクロール用の背景に作り直します。
+      風景は静止画です。ゲームに入れるときは、
+      縦スクロール用に作り直します。
     </p>
   </section>
 
   <footer>
-    ※見た目の確認用ページです。ゲーム本体は変更されません。
+    ※見た目を確認するためのページです。ゲーム本体は変更されません。
   </footer>
 </main>
 
@@ -281,16 +277,16 @@
 (() => {
   "use strict";
 
-  // ----------------------------------------
+  // --------------------------------
   // 共通の描画
-  // ----------------------------------------
+  // --------------------------------
 
-  function rect(ctx, color, x, y, w, h) {
+  function box(ctx, color, x, y, w, h) {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, w, h);
   }
 
-  function polygon(ctx, color, points) {
+  function shape(ctx, color, points) {
     ctx.fillStyle = color;
     ctx.beginPath();
 
@@ -306,508 +302,598 @@
     ctx.fill();
   }
 
-  // 同じ風景を毎回表示するための乱数
-  function makeRandom(seed) {
-    let value = seed;
+  function randomGenerator(seed) {
+    let value = seed >>> 0;
 
-    return function() {
+    return () => {
       value = (value * 1664525 + 1013904223) >>> 0;
       return value / 4294967296;
     };
   }
 
-  // ----------------------------------------
-  // タイトルロゴ
-  // 小さく描いた文字を拡大し、ドット風にする
-  // ----------------------------------------
-
-  function drawLogo() {
-    const canvas = document.getElementById("logo");
-    const ctx = canvas.getContext("2d");
-
-    const small = document.createElement("canvas");
-    small.width = 192;
-    small.height = 64;
-
-    const art = small.getContext("2d");
-
-    rect(art, "#271f27", 0, 0, 192, 64);
-    rect(art, "#765039", 2, 2, 188, 60);
-    rect(art, "#d6aa62", 3, 3, 186, 58);
-    rect(art, "#56302c", 5, 5, 182, 54);
-    rect(art, "#712e2b", 7, 7, 178, 50);
-
-    // 看板の木目
-    rect(art, "#833a30", 9, 9, 174, 1);
-    rect(art, "#552a2b", 9, 54, 174, 1);
-
-    // 四隅の飾り
-    const corners = [
-      [10, 10], [177, 10], [10, 50], [177, 50]
-    ];
-
-    corners.forEach(([x, y]) => {
-      rect(art, "#f3cc76", x, y, 5, 5);
-      rect(art, "#fff0b0", x + 1, y + 1, 2, 2);
-    });
-
-    // 文字の縁取りと影
-    art.textAlign = "center";
-    art.textBaseline = "middle";
-    art.lineJoin = "miter";
-
-    art.font = "bold 11px sans-serif";
-    art.lineWidth = 3;
-    art.strokeStyle = "#311f26";
-    art.strokeText("それゆけ！", 97, 19, 120);
-
-    art.fillStyle = "#ffd989";
-    art.fillText("それゆけ！", 96, 18, 120);
-
-    art.font = "bold 20px sans-serif";
-    art.lineWidth = 4;
-    art.strokeStyle = "#291d25";
-    art.strokeText("かつぐくん", 97, 42, 164);
-
-    art.fillStyle = "#e96145";
-    art.fillText("かつぐくん", 96, 41, 164);
-
-    // 提灯
-    drawSmallLantern(art, 17, 24);
-    drawSmallLantern(art, 164, 24);
-
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(small, 0, 0, 384, 128);
-  }
-
-  function drawSmallLantern(ctx, x, y) {
-    rect(ctx, "#3b2626", x + 2, y, 10, 2);
-    rect(ctx, "#9f352f", x, y + 2, 14, 14);
-    rect(ctx, "#ed7850", x + 2, y + 3, 10, 12);
-    rect(ctx, "#ffdfa0", x + 6, y + 5, 2, 8);
-    rect(ctx, "#3b2626", x + 2, y + 16, 10, 2);
-  }
-
-  // ----------------------------------------
-  // 128×128ドットのかつぐくん
-  // ----------------------------------------
+  // --------------------------------
+  // 少年のかつぐくん
+  // 1024×1024のキャンバスに描く
+  // --------------------------------
 
   function makeBoy(expression) {
-    const image = document.createElement("canvas");
-    image.width = 128;
-    image.height = 128;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 1024;
 
-    const ctx = image.getContext("2d");
-    ctx.imageSmoothingEnabled = false;
+    const ctx = canvas.getContext("2d");
 
-    // 地面に落ちる影
-    rect(ctx, "#9b8766", 25, 119, 78, 4);
-    rect(ctx, "#b4a17a", 20, 121, 88, 2);
+    // 大きな形は4ピクセル単位を中心に描く
+    ctx.scale(4, 4);
 
-    // 髪の外側：短く、少し跳ねた少年の髪
-    polygon(ctx, "#242631", [
-      [30, 24], [34, 15], [43, 10], [57, 8],
-      [69, 5], [77, 9], [88, 10], [97, 17],
-      [100, 31], [98, 52], [91, 60],
-      [36, 60], [29, 51]
+    // 地面の影
+    box(ctx, "#a38d6a", 48, 239, 160, 5);
+    box(ctx, "#bba67c", 39, 242, 178, 3);
+
+    // 髪の外側
+    shape(ctx, "#252733", [
+      [57, 48], [64, 30], [80, 20], [98, 16],
+      [111, 11], [127, 16], [140, 10], [153, 17],
+      [173, 19], [190, 31], [198, 48],
+      [194, 101], [184, 119], [72, 119],
+      [60, 103]
     ]);
 
-    // 髪の明るい部分
-    rect(ctx, "#3e3940", 39, 14, 39, 4);
-    rect(ctx, "#55464a", 46, 12, 17, 3);
-    rect(ctx, "#3e3940", 34, 21, 10, 5);
-    rect(ctx, "#3e3940", 83, 17, 9, 6);
+    // 髪の光
+    box(ctx, "#413b43", 76, 28, 76, 7);
+    box(ctx, "#584a4e", 88, 24, 35, 4);
+    box(ctx, "#4c4148", 151, 27, 24, 5);
+    box(ctx, "#39363e", 67, 39, 18, 8);
 
-    // 耳の輪郭
-    rect(ctx, "#a85f4e", 27, 43, 10, 15);
-    rect(ctx, "#a85f4e", 91, 43, 10, 15);
-    rect(ctx, "#e9a780", 29, 43, 8, 12);
-    rect(ctx, "#e9a780", 91, 43, 8, 12);
+    // 耳
+    box(ctx, "#a75f4e", 52, 83, 21, 29);
+    box(ctx, "#a75f4e", 183, 83, 21, 29);
+    box(ctx, "#e4a17c", 55, 84, 17, 23);
+    box(ctx, "#e4a17c", 184, 84, 17, 23);
+    box(ctx, "#c47e65", 58, 91, 5, 10);
+    box(ctx, "#c47e65", 193, 91, 5, 10);
 
     // 丸い顔の輪郭
-    polygon(ctx, "#a96552", [
-      [35, 30], [93, 30], [95, 51],
-      [90, 66], [81, 73], [47, 73],
-      [38, 66], [33, 51]
+    shape(ctx, "#a96552", [
+      [69, 57], [187, 57], [190, 96],
+      [181, 125], [162, 142], [94, 142],
+      [75, 125], [66, 96]
     ]);
 
-    polygon(ctx, "#edb189", [
-      [37, 30], [91, 30], [92, 51],
-      [87, 63], [79, 69], [49, 69],
-      [41, 63], [36, 51]
+    shape(ctx, "#edb18a", [
+      [73, 59], [183, 59], [185, 96],
+      [176, 121], [159, 135], [97, 135],
+      [80, 121], [71, 96]
     ]);
 
-    polygon(ctx, "#ffd0a4", [
-      [40, 31], [87, 31], [88, 49],
-      [82, 59], [75, 63], [51, 63],
-      [44, 59], [40, 49]
+    shape(ctx, "#ffd0a4", [
+      [78, 61], [178, 61], [179, 94],
+      [170, 115], [155, 125], [101, 125],
+      [86, 115], [77, 94]
     ]);
 
-    // 顔の光と影
-    rect(ctx, "#ffdab2", 45, 33, 27, 5);
-    rect(ctx, "#e9a47d", 41, 57, 5, 6);
-    rect(ctx, "#e9a47d", 82, 57, 5, 6);
-    rect(ctx, "#dc9676", 51, 66, 26, 3);
+    // 頬の陰影
+    box(ctx, "#ffdab2", 88, 65, 48, 8);
+    box(ctx, "#e8a27c", 79, 111, 9, 13);
+    box(ctx, "#e8a27c", 168, 111, 9, 13);
+    box(ctx, "#d89273", 103, 132, 50, 4);
 
     // 前髪
-    polygon(ctx, "#302b34", [
-      [34, 28], [36, 20], [90, 20], [94, 29],
-      [88, 36], [82, 34], [78, 39], [72, 34],
-      [65, 38], [58, 34], [51, 38], [45, 34],
-      [39, 37]
+    shape(ctx, "#302d38", [
+      [69, 56], [74, 42], [180, 42], [187, 58],
+      [178, 73], [168, 69], [158, 78],
+      [146, 70], [132, 77], [119, 70],
+      [105, 77], [94, 70], [82, 76]
     ]);
 
-    rect(ctx, "#504248", 42, 23, 19, 3);
-    rect(ctx, "#504248", 69, 23, 15, 3);
-    rect(ctx, "#6b5555", 45, 23, 9, 1);
+    box(ctx, "#51444a", 83, 47, 31, 5);
+    box(ctx, "#51444a", 138, 47, 27, 5);
+    box(ctx, "#6d5757", 89, 47, 13, 2);
 
     // はちまきの影
-    rect(ctx, "#777b7c", 32, 25, 64, 8);
-    rect(ctx, "#e5e4d9", 31, 23, 66, 7);
-    rect(ctx, "#fffaf0", 33, 23, 62, 4);
-    rect(ctx, "#ffffff", 38, 23, 40, 1);
+    box(ctx, "#818687", 64, 51, 128, 16);
 
-    // はちまきの赤い模様
-    rect(ctx, "#a52c31", 58, 23, 12, 7);
-    rect(ctx, "#e65549", 60, 23, 8, 4);
-    rect(ctx, "#ff8b6a", 61, 23, 5, 1);
+    // 白いはちまき
+    box(ctx, "#e8e9df", 62, 46, 132, 14);
+    box(ctx, "#fffaf0", 65, 46, 126, 8);
+    box(ctx, "#ffffff", 73, 46, 88, 2);
 
-    // なびく結び目
-    rect(ctx, "#777b7c", 95, 25, 9, 6);
-    rect(ctx, "#f9f5e9", 95, 22, 10, 6);
-    rect(ctx, "#f9f5e9", 102, 23, 12, 4);
-    rect(ctx, "#dedfd5", 105, 27, 10, 3);
-    rect(ctx, "#f9f5e9", 102, 30, 10, 3);
-    rect(ctx, "#c8cbc4", 107, 33, 7, 2);
+    // 赤い模様
+    box(ctx, "#a42d32", 116, 46, 24, 14);
+    box(ctx, "#e65549", 119, 46, 18, 8);
+    box(ctx, "#ff9371", 121, 46, 12, 2);
 
-    // 表情ごとの眉
+    // 結び目となびく端
+    box(ctx, "#828889", 190, 49, 18, 13);
+    box(ctx, "#f8f5e9", 190, 43, 19, 12);
+    box(ctx, "#f8f5e9", 206, 45, 25, 8);
+    box(ctx, "#d8dcd4", 211, 53, 20, 5);
+    box(ctx, "#f8f5e9", 204, 59, 23, 6);
+    box(ctx, "#c7cdc6", 214, 65, 15, 4);
+
+    // 眉
     if (expression === "brave") {
-      rect(ctx, "#573e3d", 43, 40, 11, 2);
-      rect(ctx, "#573e3d", 46, 42, 9, 2);
-      rect(ctx, "#573e3d", 74, 40, 11, 2);
-      rect(ctx, "#573e3d", 73, 42, 9, 2);
+      box(ctx, "#5a403e", 85, 78, 21, 4);
+      box(ctx, "#5a403e", 91, 82, 18, 4);
+      box(ctx, "#5a403e", 150, 78, 21, 4);
+      box(ctx, "#5a403e", 147, 82, 18, 4);
     } else {
-      rect(ctx, "#8a5a4c", 45, 41, 9, 2);
-      rect(ctx, "#8a5a4c", 74, 41, 9, 2);
+      box(ctx, "#875a4d", 89, 81, 17, 3);
+      box(ctx, "#875a4d", 150, 81, 17, 3);
     }
 
-    // 大きめの目
-    rect(ctx, "#5c4140", 45, 46, 9, 10);
-    rect(ctx, "#5c4140", 74, 46, 9, 10);
-    rect(ctx, "#292936", 47, 47, 6, 8);
-    rect(ctx, "#292936", 75, 47, 6, 8);
-    rect(ctx, "#ffffff", 48, 47, 2, 2);
-    rect(ctx, "#ffffff", 76, 47, 2, 2);
-    rect(ctx, "#c58c77", 46, 56, 7, 1);
-    rect(ctx, "#c58c77", 75, 56, 7, 1);
+    // 大きな目
+    box(ctx, "#5a4140", 88, 91, 18, 21);
+    box(ctx, "#5a4140", 150, 91, 18, 21);
+
+    box(ctx, "#292936", 91, 93, 12, 17);
+    box(ctx, "#292936", 153, 93, 12, 17);
+
+    box(ctx, "#ffffff", 93, 94, 4, 4);
+    box(ctx, "#ffffff", 155, 94, 4, 4);
+
+    box(ctx, "#b98475", 90, 112, 14, 2);
+    box(ctx, "#b98475", 152, 112, 14, 2);
 
     // ほっぺ
-    rect(ctx, "#e99486", 39, 57, 8, 2);
-    rect(ctx, "#e99486", 81, 57, 8, 2);
-    rect(ctx, "#f4a69a", 40, 56, 6, 1);
-    rect(ctx, "#f4a69a", 82, 56, 6, 1);
+    box(ctx, "#e99687", 77, 113, 15, 4);
+    box(ctx, "#e99687", 164, 113, 15, 4);
+    box(ctx, "#f5b1a1", 79, 112, 11, 2);
+    box(ctx, "#f5b1a1", 166, 112, 11, 2);
 
     // 口
     if (expression === "brave") {
-      rect(ctx, "#99564c", 57, 63, 14, 2);
-      rect(ctx, "#e29a80", 59, 65, 10, 1);
+      box(ctx, "#99564c", 114, 125, 28, 4);
+      box(ctx, "#e29a80", 118, 129, 20, 2);
     } else {
-      rect(ctx, "#9b514a", 54, 61, 3, 2);
-      rect(ctx, "#9b514a", 71, 61, 3, 2);
-      rect(ctx, "#9b514a", 57, 63, 14, 3);
-      rect(ctx, "#e98c79", 59, 64, 10, 2);
+      box(ctx, "#9b514a", 108, 120, 6, 4);
+      box(ctx, "#9b514a", 142, 120, 6, 4);
+      box(ctx, "#9b514a", 114, 124, 28, 6);
+      box(ctx, "#ed9a85", 118, 125, 20, 3);
     }
 
     // はっぴの輪郭
-    polygon(ctx, "#182d4b", [
-      [37, 73], [49, 69], [79, 69], [91, 73],
-      [101, 78], [104, 99], [94, 104],
-      [90, 117], [38, 117], [34, 104],
-      [24, 99], [27, 78]
+    shape(ctx, "#182d4b", [
+      [73, 145], [98, 137], [158, 137], [183, 145],
+      [203, 156], [208, 198], [188, 208],
+      [180, 235], [76, 235], [68, 208],
+      [48, 198], [53, 156]
     ]);
 
     // 袖
-    rect(ctx, "#24496f", 27, 78, 15, 20);
-    rect(ctx, "#24496f", 86, 78, 15, 20);
-    rect(ctx, "#3b719c", 29, 79, 9, 10);
-    rect(ctx, "#3b719c", 90, 79, 9, 10);
-    rect(ctx, "#6b9bbc", 30, 79, 5, 3);
-    rect(ctx, "#6b9bbc", 92, 79, 5, 3);
+    box(ctx, "#24496f", 54, 156, 30, 40);
+    box(ctx, "#24496f", 172, 156, 30, 40);
+    box(ctx, "#3b719c", 58, 158, 18, 20);
+    box(ctx, "#3b719c", 180, 158, 18, 20);
+    box(ctx, "#6b9bbc", 60, 158, 10, 6);
+    box(ctx, "#6b9bbc", 184, 158, 10, 6);
 
     // 胴体
-    rect(ctx, "#28537d", 39, 73, 50, 36);
-    rect(ctx, "#376f9e", 42, 74, 18, 26);
-    rect(ctx, "#376f9e", 68, 74, 18, 26);
-    rect(ctx, "#6192b4", 43, 75, 9, 4);
-    rect(ctx, "#6192b4", 76, 75, 7, 4);
+    box(ctx, "#28537d", 78, 145, 100, 73);
+    box(ctx, "#376f9e", 84, 148, 36, 52);
+    box(ctx, "#376f9e", 136, 148, 36, 52);
+    box(ctx, "#6192b4", 86, 150, 18, 8);
+    box(ctx, "#6192b4", 152, 150, 14, 8);
 
-    // 布のしわ
-    rect(ctx, "#1b4068", 43, 94, 15, 2);
-    rect(ctx, "#1b4068", 70, 95, 14, 2);
-    rect(ctx, "#24486e", 46, 99, 11, 2);
-    rect(ctx, "#24486e", 72, 100, 10, 2);
+    // 生地のしわ
+    box(ctx, "#1b4068", 86, 188, 30, 4);
+    box(ctx, "#1b4068", 140, 190, 28, 4);
+    box(ctx, "#24486e", 92, 198, 22, 4);
+    box(ctx, "#24486e", 144, 200, 20, 4);
 
     // 手
-    rect(ctx, "#a96552", 23, 95, 12, 11);
-    rect(ctx, "#a96552", 93, 95, 12, 11);
-    rect(ctx, "#efb38b", 24, 94, 11, 10);
-    rect(ctx, "#efb38b", 93, 94, 11, 10);
-    rect(ctx, "#ffd0a4", 25, 95, 7, 3);
-    rect(ctx, "#ffd0a4", 95, 95, 7, 3);
+    box(ctx, "#a96552", 46, 190, 24, 22);
+    box(ctx, "#a96552", 186, 190, 24, 22);
+    box(ctx, "#efb38b", 48, 188, 22, 20);
+    box(ctx, "#efb38b", 186, 188, 22, 20);
+    box(ctx, "#ffd0a4", 50, 190, 14, 6);
+    box(ctx, "#ffd0a4", 190, 190, 14, 6);
 
     // 白い襟
-    polygon(ctx, "#b9c2bd", [
-      [51, 71], [58, 70], [64, 88],
-      [60, 100], [56, 85]
+    shape(ctx, "#b9c2bd", [
+      [102, 141], [116, 139], [128, 176],
+      [120, 201], [112, 170]
     ]);
 
-    polygon(ctx, "#fff8e9", [
-      [52, 71], [57, 71], [63, 88],
-      [60, 96], [57, 84]
+    shape(ctx, "#fff8e9", [
+      [104, 142], [114, 142], [126, 176],
+      [120, 192], [114, 168]
     ]);
 
-    polygon(ctx, "#b9c2bd", [
-      [70, 70], [77, 71], [72, 85],
-      [68, 100], [64, 88]
+    shape(ctx, "#b9c2bd", [
+      [140, 139], [154, 141], [144, 170],
+      [136, 201], [128, 176]
     ]);
 
-    polygon(ctx, "#fff8e9", [
-      [71, 71], [76, 71], [71, 84],
-      [68, 96], [65, 88]
+    shape(ctx, "#fff8e9", [
+      [142, 142], [152, 142], [142, 168],
+      [136, 192], [130, 176]
     ]);
 
     // 帯
-    rect(ctx, "#a8b4ae", 38, 105, 52, 8);
-    rect(ctx, "#fff8e9", 38, 103, 52, 7);
-    rect(ctx, "#ffffff", 40, 103, 46, 2);
-    rect(ctx, "#a83231", 59, 103, 10, 7);
-    rect(ctx, "#ec6652", 61, 103, 6, 4);
+    box(ctx, "#a8b4ae", 76, 210, 104, 16);
+    box(ctx, "#fff8e9", 76, 206, 104, 14);
+    box(ctx, "#ffffff", 80, 206, 92, 4);
+    box(ctx, "#a83231", 118, 206, 20, 14);
+    box(ctx, "#ec6652", 122, 206, 12, 8);
 
     // 股引と足袋
-    rect(ctx, "#87999a", 42, 112, 18, 9);
-    rect(ctx, "#87999a", 68, 112, 18, 9);
-    rect(ctx, "#e9ede2", 43, 112, 16, 7);
-    rect(ctx, "#e9ede2", 69, 112, 16, 7);
-    rect(ctx, "#ffffff", 44, 112, 8, 3);
-    rect(ctx, "#ffffff", 70, 112, 8, 3);
-    rect(ctx, "#28313a", 41, 119, 20, 4);
-    rect(ctx, "#28313a", 67, 119, 20, 4);
+    box(ctx, "#87999a", 84, 224, 36, 18);
+    box(ctx, "#87999a", 136, 224, 36, 18);
+    box(ctx, "#e9ede2", 86, 224, 32, 14);
+    box(ctx, "#e9ede2", 138, 224, 32, 14);
+    box(ctx, "#ffffff", 88, 224, 16, 6);
+    box(ctx, "#ffffff", 140, 224, 16, 6);
+    box(ctx, "#28313a", 82, 238, 40, 8);
+    box(ctx, "#28313a", 134, 238, 40, 8);
 
-    return image;
+    return canvas;
   }
 
-  function showBoy(id, sprite) {
+  function showBoy(id, boy) {
     const canvas = document.getElementById(id);
     const ctx = canvas.getContext("2d");
 
     ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, 128, 128);
-    ctx.drawImage(sprite, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.drawImage(
+      boy,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
   }
 
-  // ----------------------------------------
+  // --------------------------------
+  // 提灯、旗、花火、神輿
+  // --------------------------------
+
+  function lantern(ctx, x, y, size) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size, size);
+
+    box(ctx, "#352631", 5, 0, 14, 3);
+    box(ctx, "#8e302e", 2, 3, 20, 20);
+    box(ctx, "#d7503b", 4, 4, 16, 18);
+    box(ctx, "#f28a55", 7, 5, 10, 16);
+    box(ctx, "#ffe2a2", 11, 7, 2, 12);
+    box(ctx, "#352631", 5, 23, 14, 3);
+
+    ctx.restore();
+  }
+
+  function flag(ctx, x, y, size) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size, size);
+
+    box(ctx, "#503b2d", 0, 0, 3, 44);
+    box(ctx, "#c4a16c", 1, 0, 1, 43);
+
+    box(ctx, "#d7c39c", 3, 3, 22, 29);
+    box(ctx, "#fff0cb", 4, 4, 19, 27);
+    box(ctx, "#a83a34", 7, 6, 13, 22);
+    box(ctx, "#e66c50", 8, 7, 11, 3);
+    box(ctx, "#ffe5a0", 12, 11, 3, 11);
+    box(ctx, "#ffe5a0", 9, 14, 9, 3);
+    box(ctx, "#ffe5a0", 10, 21, 7, 2);
+
+    ctx.restore();
+  }
+
+  function firework(ctx, x, y, radius, color) {
+    for (let i = 0; i < 12; i++) {
+      const angle = i * Math.PI / 6;
+      const px = Math.round(x + Math.cos(angle) * radius);
+      const py = Math.round(y + Math.sin(angle) * radius);
+
+      box(ctx, color, px - 2, py - 2, 4, 4);
+
+      const innerX = Math.round(x + Math.cos(angle) * radius * 0.6);
+      const innerY = Math.round(y + Math.sin(angle) * radius * 0.6);
+
+      box(ctx, color, innerX - 1, innerY - 1, 2, 2);
+    }
+
+    box(ctx, "#fff2c4", x - 2, y - 2, 4, 4);
+  }
+
+  function mikoshi(ctx, x, y) {
+    // 担ぎ棒
+    box(ctx, "#5b3929", x - 35, y + 50, 150, 6);
+    box(ctx, "#bc8b4b", x - 33, y + 50, 146, 2);
+
+    // 本体
+    box(ctx, "#3c2929", x + 12, y + 22, 56, 28);
+    box(ctx, "#aa3d32", x + 17, y + 25, 46, 22);
+    box(ctx, "#df6d45", x + 19, y + 26, 42, 3);
+
+    box(ctx, "#e7bd5a", x + 22, y + 29, 6, 17);
+    box(ctx, "#e7bd5a", x + 37, y + 29, 6, 17);
+    box(ctx, "#e7bd5a", x + 52, y + 29, 6, 17);
+
+    box(ctx, "#fff0ac", x + 23, y + 30, 2, 13);
+    box(ctx, "#fff0ac", x + 38, y + 30, 2, 13);
+    box(ctx, "#fff0ac", x + 53, y + 30, 2, 13);
+
+    // 屋根
+    box(ctx, "#3d2a2b", x + 7, y + 18, 66, 6);
+    box(ctx, "#4d302b", x + 14, y + 12, 52, 6);
+    box(ctx, "#64402e", x + 22, y + 7, 36, 5);
+
+    // 金色の飾り
+    box(ctx, "#e7bd5a", x + 36, y + 1, 8, 6);
+    box(ctx, "#fff0ac", x + 39, y - 4, 2, 6);
+  }
+
+  // --------------------------------
+  // お祭りタイトル
+  // --------------------------------
+
+  function drawTitle(boy) {
+    const canvas = document.getElementById("title");
+    const ctx = canvas.getContext("2d");
+
+    // 描きやすい座標で設計し、1024×512に表示
+    ctx.save();
+    ctx.scale(2, 2);
+    ctx.imageSmoothingEnabled = false;
+
+    // 夜空と外枠
+    box(ctx, "#202a3b", 0, 0, 512, 256);
+    box(ctx, "#304057", 5, 5, 502, 246);
+    box(ctx, "#192839", 9, 9, 494, 238);
+
+    box(ctx, "#b38a50", 5, 5, 502, 3);
+    box(ctx, "#b38a50", 5, 248, 502, 3);
+    box(ctx, "#b38a50", 5, 5, 3, 246);
+    box(ctx, "#b38a50", 504, 5, 3, 246);
+
+    // 星
+    const random = randomGenerator(77);
+
+    for (let i = 0; i < 70; i++) {
+      const x = 15 + Math.floor(random() * 482);
+      const y = 12 + Math.floor(random() * 220);
+      const color = i % 3 === 0 ? "#f8d78e" : "#aeb8b9";
+      box(ctx, color, x, y, 2, 2);
+    }
+
+    // 花火
+    firework(ctx, 54, 78, 28, "#ef8c76");
+    firework(ctx, 458, 78, 30, "#e8c56e");
+    firework(ctx, 69, 166, 19, "#9cbfd0");
+    firework(ctx, 445, 165, 21, "#e9a0a0");
+
+    // 提灯をつなぐ紐
+    box(ctx, "#755a48", 22, 16, 468, 2);
+
+    [35, 105, 175, 245, 315, 385, 455].forEach(x => {
+      lantern(ctx, x, 17, 0.8);
+    });
+
+    // 中央の看板
+    box(ctx, "#30232a", 84, 56, 344, 118);
+    box(ctx, "#ad7f4a", 88, 60, 336, 110);
+    box(ctx, "#5a302c", 92, 64, 328, 102);
+    box(ctx, "#773831", 96, 68, 320, 94);
+
+    // 看板の縁と小さな光
+    box(ctx, "#e5bd73", 92, 64, 328, 2);
+    box(ctx, "#e5bd73", 92, 164, 328, 2);
+    box(ctx, "#a8543e", 99, 70, 314, 2);
+
+    // 旗
+    flag(ctx, 26, 123, 1.15);
+    flag(ctx, 460, 123, 1.15);
+
+    // フォントを使ったタイトル文字
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+
+    ctx.font = "bold 24px sans-serif";
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "#34242a";
+    ctx.strokeText("それゆけ！", 256, 91, 250);
+    ctx.fillStyle = "#ffe49a";
+    ctx.fillText("それゆけ！", 256, 91, 250);
+
+    ctx.font = "bold 43px sans-serif";
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = "#34242a";
+    ctx.strokeText("かつぐくん", 256, 137, 310);
+    ctx.fillStyle = "#f17450";
+    ctx.fillText("かつぐくん", 256, 137, 310);
+
+    // 神輿とかつぐくん
+    mikoshi(ctx, 216, 190);
+    ctx.drawImage(boy, 326, 188, 51, 51);
+
+    ctx.restore();
+  }
+
+  // --------------------------------
   // ホンゴウダイの風景
-  // ----------------------------------------
+  // --------------------------------
 
-  function drawTree(ctx, x, y, seed) {
-    const random = makeRandom(seed);
+  function tree(ctx, x, y, seed) {
+    const random = randomGenerator(seed);
 
-    // 根元の影
-    rect(ctx, "#426d3c", x + 4, y + 69, 64, 6);
-    rect(ctx, "#55834a", x, y + 72, 72, 4);
+    // 木の影
+    box(ctx, "#456b3c", x + 7, y + 67, 64, 6);
 
     // 幹
-    rect(ctx, "#49382b", x + 29, y + 36, 16, 36);
-    rect(ctx, "#76543a", x + 31, y + 37, 11, 33);
-    rect(ctx, "#a47a4d", x + 33, y + 39, 4, 25);
-    rect(ctx, "#bc955f", x + 34, y + 42, 2, 9);
-    rect(ctx, "#5b402e", x + 39, y + 50, 2, 12);
+    box(ctx, "#49382b", x + 30, y + 35, 15, 34);
+    box(ctx, "#79563a", x + 32, y + 37, 10, 30);
+    box(ctx, "#ae8553", x + 34, y + 40, 3, 19);
+    box(ctx, "#593f2e", x + 39, y + 47, 2, 14);
 
-    // 葉のシルエット
-    polygon(ctx, "#285738", [
-      [10, 40], [7, 29], [13, 17], [22, 13],
-      [27, 5], [43, 3], [51, 9], [61, 12],
-      [68, 23], [65, 36], [58, 45],
-      [48, 49], [20, 48]
+    // 葉の外側
+    shape(ctx, "#285739", [
+      [10 + x, 40 + y], [7 + x, 29 + y],
+      [13 + x, 17 + y], [22 + x, 13 + y],
+      [27 + x, 5 + y], [43 + x, 3 + y],
+      [51 + x, 9 + y], [61 + x, 12 + y],
+      [68 + x, 23 + y], [65 + x, 36 + y],
+      [58 + x, 45 + y], [48 + x, 49 + y],
+      [20 + x, 48 + y]
     ]);
 
-    polygon(ctx, "#367445", [
-      [12, 37], [11, 28], [17, 18], [25, 15],
-      [30, 8], [43, 7], [50, 13], [59, 15],
-      [64, 25], [61, 35], [55, 42],
-      [46, 45], [21, 44]
+    shape(ctx, "#397949", [
+      [12 + x, 37 + y], [11 + x, 28 + y],
+      [17 + x, 18 + y], [25 + x, 15 + y],
+      [30 + x, 8 + y], [43 + x, 7 + y],
+      [50 + x, 13 + y], [59 + x, 15 + y],
+      [64 + x, 25 + y], [61 + x, 35 + y],
+      [55 + x, 42 + y], [46 + x, 45 + y],
+      [21 + x, 44 + y]
     ]);
 
-    // 葉のまとまり
-    const leafColors = [
-      "#397e49",
-      "#4b9554",
-      "#5ca35d",
-      "#70b36b",
-      "#8ac77a"
+    const colors = [
+      "#3c824b",
+      "#4f9856",
+      "#62a85f",
+      "#79b970",
+      "#97ce84"
     ];
 
-    for (let i = 0; i < 90; i++) {
+    // 葉の細かな模様
+    for (let i = 0; i < 110; i++) {
       const px = 15 + Math.floor(random() * 45);
-      const py = 13 + Math.floor(random() * 28);
+      const py = 14 + Math.floor(random() * 28);
+      const color = colors[Math.floor(random() * colors.length)];
 
-      const color = leafColors[
-        Math.floor(random() * leafColors.length)
-      ];
-
-      rect(ctx, color, x + px, y + py, 3, 2);
+      box(ctx, color, x + px, y + py, 3, 2);
 
       if (i % 4 === 0) {
-        rect(ctx, color, x + px + 2, y + py - 1, 2, 1);
+        box(ctx, color, x + px + 2, y + py - 1, 2, 1);
       }
     }
 
-    // 強い光
-    rect(ctx, "#b2d991", x + 23, y + 16, 5, 2);
-    rect(ctx, "#b2d991", x + 36, y + 11, 4, 2);
-    rect(ctx, "#b2d991", x + 49, y + 21, 4, 2);
+    box(ctx, "#bddf9d", x + 23, y + 16, 5, 2);
+    box(ctx, "#bddf9d", x + 36, y + 11, 4, 2);
+    box(ctx, "#bddf9d", x + 49, y + 21, 4, 2);
   }
 
-  function drawLantern(ctx, x, y) {
-    // 支柱
-    rect(ctx, "#503b2d", x + 10, y + 5, 4, 41);
-    rect(ctx, "#9d7548", x + 11, y + 5, 1, 39);
-
-    // 提灯
-    rect(ctx, "#542c2a", x + 3, y, 18, 4);
-    rect(ctx, "#a73631", x + 1, y + 4, 22, 18);
-    rect(ctx, "#e66a4b", x + 4, y + 5, 16, 16);
-    rect(ctx, "#f59162", x + 6, y + 6, 12, 13);
-    rect(ctx, "#ffe0a0", x + 10, y + 8, 4, 9);
-    rect(ctx, "#542c2a", x + 3, y + 22, 18, 3);
-  }
-
-  function drawFlag(ctx, x, y) {
-    rect(ctx, "#503b2d", x, y, 4, 50);
-    rect(ctx, "#b18a58", x + 1, y, 1, 48);
-
-    rect(ctx, "#c4b38e", x + 4, y + 3, 24, 35);
-    rect(ctx, "#fff0cb", x + 5, y + 4, 21, 32);
-    rect(ctx, "#a33a34", x + 8, y + 7, 15, 25);
-    rect(ctx, "#e66c50", x + 9, y + 8, 13, 4);
-
-    // 祭りの飾り模様
-    rect(ctx, "#ffe5a0", x + 14, y + 14, 3, 12);
-    rect(ctx, "#ffe5a0", x + 11, y + 17, 9, 3);
-    rect(ctx, "#ffe5a0", x + 12, y + 23, 7, 2);
+  function flower(ctx, x, y, color) {
+    box(ctx, "#397845", x + 3, y + 4, 2, 8);
+    box(ctx, "#4f9252", x, y + 8, 7, 2);
+    box(ctx, color, x, y, 7, 5);
+    box(ctx, "#fff4d2", x + 3, y + 1, 2, 2);
   }
 
   function drawScene(boy) {
     const canvas = document.getElementById("scene");
     const ctx = canvas.getContext("2d");
-    const random = makeRandom(2025);
+    const random = randomGenerator(2026);
 
+    ctx.save();
+    ctx.scale(2, 2);
     ctx.imageSmoothingEnabled = false;
 
     // 草地
-    rect(ctx, "#699d58", 0, 0, 384, 256);
-    rect(ctx, "#7caf67", 0, 0, 96, 256);
-    rect(ctx, "#7caf67", 288, 0, 96, 256);
+    box(ctx, "#699d58", 0, 0, 512, 320);
+    box(ctx, "#7daf67", 0, 0, 120, 320);
+    box(ctx, "#7daf67", 392, 0, 120, 320);
 
-    // 草地の細かい模様
-    for (let i = 0; i < 700; i++) {
-      const x = Math.floor(random() * 384);
-      const y = Math.floor(random() * 256);
+    // 草の模様
+    for (let i = 0; i < 900; i++) {
+      const x = Math.floor(random() * 512);
+      const y = Math.floor(random() * 320);
 
-      if (x > 96 && x < 288) continue;
+      if (x > 120 && x < 392) continue;
 
       const color = random() > 0.5
-        ? "#91be76"
-        : "#5d9856";
+        ? "#92c17a"
+        : "#5b9655";
 
-      rect(ctx, color, x, y, 2, 1);
+      box(ctx, color, x, y, 2, 1);
     }
 
     // 土の道
-    rect(ctx, "#a38b62", 92, 0, 200, 256);
-    rect(ctx, "#c1a97b", 98, 0, 188, 256);
-    rect(ctx, "#d7c295", 104, 0, 176, 256);
-    rect(ctx, "#e3d0a5", 116, 0, 152, 256);
+    box(ctx, "#a28a61", 116, 0, 280, 320);
+    box(ctx, "#c1a97b", 122, 0, 268, 320);
+    box(ctx, "#d7c295", 129, 0, 254, 320);
+    box(ctx, "#e3d0a5", 142, 0, 228, 320);
 
-    // 土や小石の模様
-    for (let i = 0; i < 500; i++) {
-      const x = 105 + Math.floor(random() * 174);
-      const y = Math.floor(random() * 256);
+    // 土や小石
+    const roadColors = [
+      "#c2a77b",
+      "#ead9b0",
+      "#d0b98b",
+      "#bba076"
+    ];
 
-      const colors = [
-        "#c2a77b",
-        "#ead9b0",
-        "#d0b98b",
-        "#bba076"
+    for (let i = 0; i < 650; i++) {
+      const x = 130 + Math.floor(random() * 252);
+      const y = Math.floor(random() * 320);
+      const color = roadColors[
+        Math.floor(random() * roadColors.length)
       ];
 
-      const color = colors[Math.floor(random() * colors.length)];
-      rect(ctx, color, x, y, 2 + Math.floor(random() * 3), 1);
+      box(ctx, color, x, y, 2 + Math.floor(random() * 3), 1);
     }
 
     // 木漏れ日
-    rect(ctx, "#eadcb6", 129, 32, 24, 3);
-    rect(ctx, "#eadcb6", 135, 28, 14, 11);
-    rect(ctx, "#f1e4c2", 138, 31, 8, 4);
+    box(ctx, "#eadcb6", 164, 43, 30, 4);
+    box(ctx, "#eadcb6", 171, 38, 16, 14);
+    box(ctx, "#f1e4c2", 175, 42, 8, 6);
 
-    rect(ctx, "#eadcb6", 222, 117, 23, 3);
-    rect(ctx, "#eadcb6", 227, 113, 13, 11);
-    rect(ctx, "#f1e4c2", 230, 116, 7, 4);
+    box(ctx, "#eadcb6", 305, 154, 28, 4);
+    box(ctx, "#eadcb6", 312, 149, 15, 14);
+    box(ctx, "#f1e4c2", 316, 153, 7, 6);
 
-    // 木々
-    drawTree(ctx, -13, -26, 11);
-    drawTree(ctx, 27, 15, 12);
-    drawTree(ctx, -15, 75, 13);
-    drawTree(ctx, 28, 132, 14);
-    drawTree(ctx, -15, 198, 15);
+    // 道沿いの木々
+    tree(ctx, -10, -25, 11);
+    tree(ctx, 42, 12, 12);
+    tree(ctx, -13, 76, 13);
+    tree(ctx, 40, 137, 14);
+    tree(ctx, -12, 205, 15);
+    tree(ctx, 43, 259, 16);
 
-    drawTree(ctx, 326, -25, 21);
-    drawTree(ctx, 284, 20, 22);
-    drawTree(ctx, 329, 77, 23);
-    drawTree(ctx, 284, 136, 24);
-    drawTree(ctx, 328, 199, 25);
+    tree(ctx, 454, -25, 21);
+    tree(ctx, 400, 15, 22);
+    tree(ctx, 454, 78, 23);
+    tree(ctx, 400, 140, 24);
+    tree(ctx, 454, 208, 25);
+    tree(ctx, 401, 261, 26);
 
-    // 花と草
-    const flowers = [
-      [75, 59], [21, 151], [77, 217],
-      [299, 75], [352, 156], [298, 224]
-    ];
+    // 花
+    flower(ctx, 101, 76, "#ffe29b");
+    flower(ctx, 28, 179, "#f1a5a0");
+    flower(ctx, 100, 270, "#ffe29b");
+    flower(ctx, 402, 94, "#f1a5a0");
+    flower(ctx, 476, 189, "#ffe29b");
+    flower(ctx, 404, 277, "#f1a5a0");
 
-    flowers.forEach(([x, y], index) => {
-      rect(ctx, "#397845", x + 3, y + 4, 2, 8);
-      rect(ctx, "#4f9252", x, y + 8, 7, 2);
+    // 旗と提灯
+    flag(ctx, 108, 195, 1);
+    flag(ctx, 389, 75, 1);
 
-      rect(
-        ctx,
-        index % 2 === 0 ? "#ffe29b" : "#f1a5a0",
-        x,
-        y,
-        7,
-        5
-      );
+    // 提灯を立てる棒
+    box(ctx, "#59402d", 117, 108, 3, 43);
+    box(ctx, "#59402d", 392, 210, 3, 43);
+    lantern(ctx, 106, 104, 0.9);
+    lantern(ctx, 381, 206, 0.9);
 
-      rect(ctx, "#fff4d2", x + 3, y + 1, 2, 2);
-    });
+    // かつぐくんを道に配置
+    ctx.drawImage(boy, 224, 189, 64, 64);
 
-    // 祭りの飾り
-    drawLantern(ctx, 80, 90);
-    drawLantern(ctx, 280, 169);
-    drawFlag(ctx, 78, 170);
-    drawFlag(ctx, 282, 56);
-
-    // ゲーム中に近い大きさで配置
-    ctx.drawImage(boy, 168, 148, 48, 48);
+    ctx.restore();
   }
 
-  // ----------------------------------------
-  // 表示
-  // ----------------------------------------
+  // --------------------------------
+  // 画面に表示
+  // --------------------------------
 
   const smile = makeBoy("smile");
   const brave = makeBoy("brave");
 
-  drawLogo();
+  drawTitle(smile);
 
   showBoy("smileLarge", smile);
   showBoy("smile48", smile);
