@@ -217,7 +217,10 @@
       picture.failed = true;
     };
 
-    picture.image.src = filename;
+        picture.image.src =
+      "https://uemurayoyoi.github.io/katsugukun2/" +
+      encodeURIComponent(filename) +
+      "?v=2";
 
     return picture;
   }
