@@ -305,9 +305,9 @@
       level: "スペシャルステージ",
       icon: "🌑",
       scenery: "dark",
-      target: 6,
+      target: 3,
       firstFriend: 1.5,
-      friendInterval: 4.74,
+      friendInterval: 5.74,
       obstacleInterval: 2.5,
       obstacleSpeed: 100,
       firstItem: 8,
@@ -720,11 +720,10 @@
     updateAudioVolume();
 
     if (isSpecialStage()) {
-      message.textContent =
-        "言葉は見えないよ！仲間を6名集めよう！";
-    } else {
-      message.textContent =
-        "仲間を" + stage.target + "名集めよう！";
+           message.textContent =
+        "言葉は見えないよ！仲間を" +
+        stage.target +
+        "名集めよう！";
     }
 
     actionButton.disabled = true;
@@ -1965,19 +1964,20 @@
   }
 
   function drawTitle() {
+    // 画像の余白部分の色
     rect("#1c2934", 0, 0, W, H);
 
-    drawLantern(20, 20, 1);
-    drawLantern(322, 20, 1);
-
+    // 黄色い枠の内側いっぱいを使い、
+    // 画像全体が見えるように表示
     const shown = drawPictureContained(
       titlePicture,
-      12,
-      58,
-      336,
-      300
+      0,
+      0,
+      W,
+      H
     );
 
+    // 画像を読み込めなかったときの代わりの表示
     if (!shown) {
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffe393";
@@ -2002,26 +2002,8 @@
         ctx.fillText("画像を読み込み中…", W / 2, 390);
       }
     }
-
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#fff3b1";
-    ctx.font = "bold 15px sans-serif";
-
-    ctx.fillText(
-      "仲間を集めて、お祭りを成功させよう！",
-      W / 2,
-      420
-    );
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "14px sans-serif";
-
-    ctx.fillText(
-      "スタートを押してね！",
-      W / 2,
-      447
-    );
   }
+
 
   function drawCelebrationFriends() {
     collected.forEach((type, index) => {
@@ -2113,17 +2095,21 @@
     ctx.fillText("わっしょい！", W / 2, 420);
   }
 
-  function drawSpecialEnding() {
+    function drawSpecialEnding() {
+    // 画像の余白部分の色
     rect("#161c25", 0, 0, W, H);
 
+    // 黄色い枠の内側いっぱいを使い、
+    // 画像全体が見えるように表示
     const shown = drawPictureContained(
       endingPicture,
-      8,
-      8,
-      W - 16,
-      H - 16
+      0,
+      0,
+      W,
+      H
     );
 
+    // 画像を読み込めなかったときの代わりの表示
     if (!shown) {
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffe393";
